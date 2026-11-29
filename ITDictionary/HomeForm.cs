@@ -50,11 +50,11 @@ namespace ITDictionary
             var logo = new Label
             {
                 Text = "</>",
-                Font = new Font("Segoe UI", 14, FontStyle.Bold),
+                Font = new Font("Segoe UI", 11, FontStyle.Bold),
                 ForeColor = Color.FromArgb(0, 90, 200),
                 BackColor = Color.White,
                 TextAlign = ContentAlignment.MiddleCenter,
-                Size = new Size(52, 40),
+                Size = new Size(60, 40),
                 Location = new Point(30, 15)
             };
             logo.Region = new Region(Round(new Rectangle(0, 0, logo.Width, logo.Height), 10));
@@ -190,7 +190,7 @@ namespace ITDictionary
             grid.Controls.Add(CreateCard("03", "", Color.FromArgb(40, 170, 140), "Recently Viewed",
                 "Quickly go back to the terms you opened last.", null, OpenRecent), 2, 0);
             grid.Controls.Add(CreateCard("04", "", Color.FromArgb(170, 90, 230), "Quiz",
-                "Test what you learned with multiple-choice questions.", null, ComingSoon), 0, 1);
+                "Test what you learned with multiple-choice questions.", null, OpenQuiz), 0, 1);
             grid.Controls.Add(CreateCard("05", "", Color.FromArgb(30, 150, 220), "My Profile",
                 "View your account, stats, and change your password.", null, OpenProfile), 1, 1);
             grid.Controls.Add(CreateCard("06", "", Color.FromArgb(220, 60, 80), "Admin Panel",
@@ -314,6 +314,11 @@ namespace ITDictionary
         {
             using var recent = new Form1(username, "recent");
             recent.ShowDialog(this);
+        }
+        private void OpenQuiz()
+        {
+            using var quiz = new QuizForm();
+            quiz.ShowDialog(this);
         }
 
         private void OpenProfile()
