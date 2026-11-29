@@ -48,6 +48,12 @@ namespace ITDictionary
             btnDelete.Click += (s, e) => DeleteTerm();
             btnClear.Click += (s, e) => ClearFields();
             btnLogout.Click += (s, e) => Logout();
+            btnStats.Anchor = AnchorStyles.Top | AnchorStyles.Right;
+            btnStats.Click += (s, e) =>
+            {
+                using var stats = new AdminStatsForm();
+                stats.ShowDialog(this);
+            };
 
             LoadTerms();
             ClearFields();
