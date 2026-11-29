@@ -4,9 +4,10 @@ namespace ITDictionary
 {
     public class AdminStatsForm : Form
     {
-        private static readonly Color Bg = Color.FromArgb(11, 18, 38);
-        private static readonly Color BarColor = Color.FromArgb(16, 26, 52);
-        private static readonly Color Muted = Color.FromArgb(170, 190, 230);
+        private static readonly Color Bg = Color.FromArgb(232, 241, 252);
+        private static readonly Color BarColor = Color.FromArgb(12, 45, 100);
+        private static readonly Color TitleColor = Color.FromArgb(15, 30, 80);
+        private static readonly Color TextColor = Color.FromArgb(90, 100, 120);
 
         private static readonly Color[] Palette =
         {
@@ -98,9 +99,9 @@ namespace ITDictionary
             {
                 Dock = DockStyle.Fill,
                 Margin = new Padding(0, 0, 20, 0),
-                TopColor = Color.FromArgb(22, 34, 78),
-                BottomColor = Color.FromArgb(14, 22, 52),
-                Border = Color.FromArgb(55, 80, 150),
+                TopColor = Color.White,
+                BottomColor = Color.FromArgb(246, 249, 255),
+                Border = Color.FromArgb(190, 205, 230),
                 Radius = 16,
                 BackColor = Bg
             };
@@ -111,8 +112,8 @@ namespace ITDictionary
             var card = Card();
 
             var bar = new Panel { BackColor = accent, Location = new Point(28, 28), Size = new Size(6, 95) };
-            var lblValue = new Label { Text = value, Font = new Font("Segoe UI", 30, FontStyle.Bold), ForeColor = Color.White, BackColor = Color.Transparent, AutoSize = true, Location = new Point(50, 15) };
-            var lblCaption = new Label { Text = caption, Font = new Font("Segoe UI", 12), ForeColor = Muted, BackColor = Color.Transparent, AutoSize = true, Location = new Point(55, 100) };
+            var lblValue = new Label { Text = value, Font = new Font("Segoe UI", 30, FontStyle.Bold), ForeColor = TitleColor, BackColor = Color.Transparent, AutoSize = true, Location = new Point(50, 15) };
+            var lblCaption = new Label { Text = caption, Font = new Font("Segoe UI", 12), ForeColor = TextColor, BackColor = Color.Transparent, AutoSize = true, Location = new Point(55, 100) };
 
             card.Controls.AddRange(new Control[] { bar, lblValue, lblCaption });
             return card;
@@ -124,7 +125,7 @@ namespace ITDictionary
             {
                 Text = text,
                 Font = new Font("Segoe UI", 15, FontStyle.Bold),
-                ForeColor = Color.White,
+                ForeColor = TitleColor,
                 BackColor = Color.Transparent,
                 AutoSize = true,
                 Location = new Point(28, 22)
@@ -156,9 +157,9 @@ namespace ITDictionary
             {
                 var item = perCategory[i];
 
-                var name = new Label { Text = item.Key, Font = new Font("Segoe UI", 11), ForeColor = Muted, BackColor = Color.Transparent, AutoSize = false, Size = new Size(170, 28), TextAlign = ContentAlignment.MiddleLeft, UseMnemonic = false };
+                var name = new Label { Text = item.Key, Font = new Font("Segoe UI", 11), ForeColor = TextColor, BackColor = Color.Transparent, AutoSize = false, Size = new Size(170, 28), TextAlign = ContentAlignment.MiddleLeft, UseMnemonic = false };
                 var bar = new Panel { BackColor = Palette[i % Palette.Length], Height = 18 };
-                var count = new Label { Text = item.Value.ToString(), Font = new Font("Segoe UI", 11, FontStyle.Bold), ForeColor = Color.White, BackColor = Color.Transparent, AutoSize = true };
+                var count = new Label { Text = item.Value.ToString(), Font = new Font("Segoe UI", 11, FontStyle.Bold), ForeColor = TitleColor, BackColor = Color.Transparent, AutoSize = true };
 
                 card.Controls.AddRange(new Control[] { name, bar, count });
                 rows.Add((name, bar, count, item.Value));
@@ -190,7 +191,7 @@ namespace ITDictionary
                 {
                     Text = "No views yet. Terms will appear here once users open them.",
                     Font = new Font("Segoe UI", 11),
-                    ForeColor = Muted,
+                    ForeColor = TextColor,
                     BackColor = Color.Transparent,
                     AutoSize = true,
                     Location = new Point(30, 80)
@@ -204,9 +205,9 @@ namespace ITDictionary
             {
                 var t = mostViewed[i];
 
-                var rank = new Label { Text = (i + 1) + ".", Font = new Font("Segoe UI", 11, FontStyle.Bold), ForeColor = i < 3 ? Color.FromArgb(230, 170, 30) : Muted, BackColor = Color.Transparent, AutoSize = true };
-                var word = new Label { Text = t.Word, Font = new Font("Segoe UI", 11), ForeColor = Color.White, BackColor = Color.Transparent, AutoSize = false, AutoEllipsis = true, UseMnemonic = false, TextAlign = ContentAlignment.MiddleLeft };
-                var views = new Label { Text = t.Views + (t.Views == 1 ? " view" : " views"), Font = new Font("Segoe UI", 11, FontStyle.Bold), ForeColor = Color.FromArgb(120, 220, 170), BackColor = Color.Transparent, AutoSize = true };
+                var rank = new Label { Text = (i + 1) + ".", Font = new Font("Segoe UI", 11, FontStyle.Bold), ForeColor = i < 3 ? Color.DarkGoldenrod : TextColor, BackColor = Color.Transparent, AutoSize = true };
+                var word = new Label { Text = t.Word, Font = new Font("Segoe UI", 11), ForeColor = TitleColor, BackColor = Color.Transparent, AutoSize = false, AutoEllipsis = true, UseMnemonic = false, TextAlign = ContentAlignment.MiddleLeft };
+                var views = new Label { Text = t.Views + (t.Views == 1 ? " view" : " views"), Font = new Font("Segoe UI", 11, FontStyle.Bold), ForeColor = Color.SeaGreen, BackColor = Color.Transparent, AutoSize = true };
 
                 card.Controls.AddRange(new Control[] { rank, word, views });
                 rows.Add((rank, word, views));

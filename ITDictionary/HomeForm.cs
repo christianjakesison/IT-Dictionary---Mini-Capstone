@@ -6,11 +6,13 @@ namespace ITDictionary
 {
     public class HomeForm : Form
     {
-        private static readonly Color Bg = Color.FromArgb(11, 18, 38);
-        private static readonly Color BarColor = Color.FromArgb(16, 26, 52);
-        private static readonly Color CardBorder = Color.FromArgb(55, 80, 150);
-        private static readonly Color Accent = Color.FromArgb(120, 170, 255);
-        private static readonly Color Muted = Color.FromArgb(170, 190, 230);
+        private static readonly Color Bg = Color.FromArgb(232, 241, 252);
+        private static readonly Color BarColor = Color.FromArgb(12, 45, 100);
+        private static readonly Color CardBorder = Color.FromArgb(190, 205, 230);
+        private static readonly Color Accent = Color.RoyalBlue;
+        private static readonly Color TitleColor = Color.FromArgb(15, 30, 80);
+        private static readonly Color TextColor = Color.FromArgb(90, 100, 120);
+        private static readonly Color OnBlue = Color.FromArgb(200, 220, 250);
 
         private readonly string username;
         private readonly Label lblWord = new Label();
@@ -60,7 +62,7 @@ namespace ITDictionary
             logo.Region = new Region(Round(new Rectangle(0, 0, logo.Width, logo.Height), 10));
 
             var title = new Label { Text = "IT DICTIONARY", Font = new Font("Segoe UI", 15, FontStyle.Bold), ForeColor = Color.White, AutoSize = true, Location = new Point(95, 10) };
-            var subtitle = new Label { Text = "Beginner's guide to IT terms", Font = new Font("Segoe UI", 9), ForeColor = Muted, AutoSize = true, Location = new Point(97, 40) };
+            var subtitle = new Label { Text = "Beginner's guide to IT terms", Font = new Font("Segoe UI", 9), ForeColor = OnBlue, AutoSize = true, Location = new Point(97, 40) };
 
             var btnLogout = new Button
             {
@@ -80,7 +82,7 @@ namespace ITDictionary
                 Text = username,
                 Font = new Font("Segoe UI", 10),
                 ForeColor = Color.White,
-                BackColor = Color.FromArgb(28, 42, 80),
+                BackColor = Color.FromArgb(30, 65, 130),
                 AutoSize = true,
                 Padding = new Padding(44, 8, 16, 8)
             };
@@ -116,10 +118,10 @@ namespace ITDictionary
             var hero = new GradientPanel
             {
                 Dock = DockStyle.Top,
-                Height = 200,
-                TopColor = Color.FromArgb(25, 40, 110),
-                BottomColor = Color.FromArgb(10, 25, 70),
-                Border = Color.FromArgb(60, 90, 170),
+                Height = 230,
+                TopColor = Color.FromArgb(10, 45, 105),
+                BottomColor = Color.FromArgb(0, 105, 190),
+                Border = Color.FromArgb(0, 90, 170),
                 Radius = 18,
                 BackColor = Bg
             };
@@ -127,34 +129,34 @@ namespace ITDictionary
             int hour = DateTime.Now.Hour;
             string greet = hour < 12 ? "Good morning" : hour < 18 ? "Good afternoon" : "Good evening";
 
-            var date = new Label { Text = DateTime.Now.ToString("dddd, MMMM d").ToUpper(), Font = new Font("Segoe UI", 10.5f, FontStyle.Bold), ForeColor = Color.FromArgb(110, 160, 255), BackColor = Color.Transparent, AutoSize = true, Location = new Point(40, 32) };
+            var date = new Label { Text = DateTime.Now.ToString("dddd, MMMM d").ToUpper(), Font = new Font("Segoe UI", 10.5f, FontStyle.Bold), ForeColor = Color.FromArgb(160, 205, 255), BackColor = Color.Transparent, AutoSize = true, Location = new Point(40, 32) };
             var hello = new Label { Text = $"{greet}, {username}.", Font = new Font("Segoe UI", 30, FontStyle.Bold), ForeColor = Color.White, BackColor = Color.Transparent, AutoSize = true, Location = new Point(34, 58) };
-            var sub = new Label { Text = "Ready to learn something new? Choose a module to get started.", Font = new Font("Segoe UI", 13), ForeColor = Color.FromArgb(190, 210, 245), BackColor = Color.Transparent, AutoSize = true, Location = new Point(40, 132) };
+            var sub = new Label { Text = "Ready to learn something new? Choose a module to get started.", Font = new Font("Segoe UI", 13), ForeColor = OnBlue, BackColor = Color.Transparent, AutoSize = true, Location = new Point(40, 132) };
 
             var wordBox = new GradientPanel
             {
-                Size = new Size(420, 130),
-                TopColor = Color.FromArgb(40, 62, 140),
-                BottomColor = Color.FromArgb(30, 48, 115),
-                Border = Color.FromArgb(110, 160, 255),
+                Size = new Size(480, 170),
+                TopColor = Color.White,
+                BottomColor = Color.FromArgb(238, 245, 255),
+                Border = Color.FromArgb(170, 200, 240),
                 Radius = 14,
-                BackColor = Color.FromArgb(18, 32, 90)
+                BackColor = Color.White
             };
 
-            var wotd = new Label { Text = "WORD OF THE DAY", Font = new Font("Segoe UI", 9.5f, FontStyle.Bold), ForeColor = Color.FromArgb(120, 220, 170), BackColor = Color.Transparent, AutoSize = true, Location = new Point(22, 16) };
+            var wotd = new Label { Text = "WORD OF THE DAY", Font = new Font("Segoe UI", 9.5f, FontStyle.Bold), ForeColor = Color.SeaGreen, BackColor = Color.Transparent, AutoSize = true, Location = new Point(22, 16) };
 
             lblWord.Font = new Font("Segoe UI", 20, FontStyle.Bold);
-            lblWord.ForeColor = Color.White;
+            lblWord.ForeColor = TitleColor;
             lblWord.BackColor = Color.Transparent;
             lblWord.AutoSize = true;
             lblWord.Location = new Point(19, 38);
 
             lblWordDef.Font = new Font("Segoe UI", 10);
-            lblWordDef.ForeColor = Muted;
+            lblWordDef.ForeColor = TextColor;
             lblWordDef.BackColor = Color.Transparent;
             lblWordDef.AutoSize = false;
             lblWordDef.AutoEllipsis = true;
-            lblWordDef.Size = new Size(380, 40);
+            lblWordDef.Size = new Size(440, 85);
             lblWordDef.Location = new Point(22, 82);
 
             wordBox.Controls.AddRange(new Control[] { wotd, lblWord, lblWordDef });
@@ -172,8 +174,8 @@ namespace ITDictionary
         private Control BuildSectionTitle()
         {
             var panel = new Panel { Dock = DockStyle.Top, Height = 95, BackColor = Bg };
-            panel.Controls.Add(new Label { Text = "Modules", Font = new Font("Segoe UI", 18, FontStyle.Bold), ForeColor = Color.White, AutoSize = true, Location = new Point(5, 25) });
-            panel.Controls.Add(new Label { Text = "Everything you can do in IT Dictionary", Font = new Font("Segoe UI", 10.5f), ForeColor = Color.FromArgb(140, 160, 200), AutoSize = true, Location = new Point(7, 62) });
+            panel.Controls.Add(new Label { Text = "Modules", Font = new Font("Segoe UI", 18, FontStyle.Bold), ForeColor = TitleColor, AutoSize = true, Location = new Point(5, 25) });
+            panel.Controls.Add(new Label { Text = "Everything you can do in IT Dictionary", Font = new Font("Segoe UI", 10.5f), ForeColor = TextColor, AutoSize = true, Location = new Point(7, 62) });
             return panel;
         }
 
@@ -205,8 +207,8 @@ namespace ITDictionary
             {
                 Dock = DockStyle.Fill,
                 Margin = new Padding(10),
-                TopColor = Color.FromArgb(22, 34, 78),
-                BottomColor = Color.FromArgb(14, 22, 52),
+                TopColor = Color.White,
+                BottomColor = Color.FromArgb(246, 249, 255),
                 Border = CardBorder,
                 Radius = 16,
                 BackColor = Bg
@@ -224,14 +226,13 @@ namespace ITDictionary
             };
             lblIcon.Region = new Region(Round(new Rectangle(0, 0, 64, 64), 14));
 
-            var lblNum = new Label { Text = number, Font = new Font("Segoe UI", 36, FontStyle.Bold), ForeColor = Color.FromArgb(35, 52, 105), BackColor = Color.Transparent, AutoSize = true };
-            var lblTitle = new Label { Text = title, Font = new Font("Segoe UI", 17, FontStyle.Bold), ForeColor = Color.White, BackColor = Color.Transparent, AutoSize = true, Location = new Point(26, 105) };
-            var lblDesc = new Label { Text = description, Font = new Font("Segoe UI", 10.5f), ForeColor = Muted, BackColor = Color.Transparent, AutoSize = false, Location = new Point(28, 145) };
-            var line = new Panel { BackColor = Color.FromArgb(50, 72, 135), Height = 1 };
+            var lblTitle = new Label { Text = title, Font = new Font("Segoe UI", 17, FontStyle.Bold), ForeColor = TitleColor, BackColor = Color.Transparent, AutoSize = true, Location = new Point(26, 105) };
+            var lblDesc = new Label { Text = description, Font = new Font("Segoe UI", 10.5f), ForeColor = TextColor, BackColor = Color.Transparent, AutoSize = false, Location = new Point(28, 145) };
+            var line = new Panel { BackColor = Color.FromArgb(220, 228, 240), Height = 1 };
             var lblOpen = new Label { Text = "Open module", Font = new Font("Segoe UI", 10.5f, FontStyle.Bold), ForeColor = Accent, BackColor = Color.Transparent, AutoSize = true };
             var lblArrow = new Label { Text = "→", Font = new Font("Segoe UI", 14, FontStyle.Bold), ForeColor = Accent, BackColor = Color.Transparent, AutoSize = true };
 
-            card.Controls.AddRange(new Control[] { lblIcon, lblNum, lblTitle, lblDesc, line, lblOpen, lblArrow });
+            card.Controls.AddRange(new Control[] { lblIcon, lblTitle, lblDesc, line, lblOpen, lblArrow });
 
             Label? lblBadge = null;
             if (badge != null)
@@ -250,9 +251,8 @@ namespace ITDictionary
 
             card.Resize += (s, e) =>
             {
-                lblNum.Location = new Point(card.Width - lblNum.Width - 18, 12);
                 if (lblBadge != null)
-                    lblBadge.Location = new Point(lblNum.Left - lblBadge.Width - 12, 30);
+                    lblBadge.Location = new Point(card.Width - lblBadge.Width - 28, 30);
                 lblDesc.Size = new Size(Math.Max(50, card.Width - 56), 44);
                 line.Bounds = new Rectangle(28, card.Height - 58, Math.Max(10, card.Width - 56), 1);
                 lblOpen.Location = new Point(28, card.Height - 46);
@@ -315,6 +315,7 @@ namespace ITDictionary
             using var recent = new Form1(username, "recent");
             recent.ShowDialog(this);
         }
+
         private void OpenQuiz()
         {
             using var quiz = new QuizForm();
@@ -370,17 +371,15 @@ namespace ITDictionary
 
     public class GradientPanel : Panel
     {
-        [System.ComponentModel.DesignerSerializationVisibility(System.ComponentModel.DesignerSerializationVisibility.Hidden)]
+        [DesignerSerializationVisibility(DesignerSerializationVisibility.Hidden)]
         public Color TopColor { get; set; } = Color.FromArgb(22, 34, 78);
-
-        [System.ComponentModel.DesignerSerializationVisibility(System.ComponentModel.DesignerSerializationVisibility.Hidden)]
+        [DesignerSerializationVisibility(DesignerSerializationVisibility.Hidden)]
         public Color BottomColor { get; set; } = Color.FromArgb(14, 22, 52);
-
-        [System.ComponentModel.DesignerSerializationVisibility(System.ComponentModel.DesignerSerializationVisibility.Hidden)]
+        [DesignerSerializationVisibility(DesignerSerializationVisibility.Hidden)]
         public Color Border { get; set; } = Color.FromArgb(55, 80, 150);
-
-        [System.ComponentModel.DesignerSerializationVisibility(System.ComponentModel.DesignerSerializationVisibility.Hidden)]
+        [DesignerSerializationVisibility(DesignerSerializationVisibility.Hidden)]
         public int Radius { get; set; } = 16;
+
         public GradientPanel()
         {
             DoubleBuffered = true;
@@ -391,7 +390,13 @@ namespace ITDictionary
         {
             var g = e.Graphics;
             g.SmoothingMode = SmoothingMode.AntiAlias;
-            g.Clear(Parent?.BackColor ?? Color.Black);
+            if (Parent != null)
+            {
+                var state = g.Save();
+                g.TranslateTransform(-Left, -Top);
+                InvokePaintBackground(Parent, new PaintEventArgs(g, Parent.ClientRectangle));
+                g.Restore(state);
+            }
             if (Width < 4 || Height < 4) return;
 
             var rect = new Rectangle(0, 0, Width - 1, Height - 1);

@@ -5,9 +5,11 @@ namespace ITDictionary
 {
     public class ProfileForm : Form
     {
-        private static readonly Color Bg = Color.FromArgb(11, 18, 38);
-        private static readonly Color BarColor = Color.FromArgb(16, 26, 52);
-        private static readonly Color Muted = Color.FromArgb(170, 190, 230);
+        private static readonly Color Bg = Color.FromArgb(232, 241, 252);
+        private static readonly Color BarColor = Color.FromArgb(12, 45, 100);
+        private static readonly Color TitleColor = Color.FromArgb(15, 30, 80);
+        private static readonly Color TextColor = Color.FromArgb(90, 100, 120);
+        private static readonly Color OnBlue = Color.FromArgb(200, 220, 250);
 
         private readonly string username;
 
@@ -76,9 +78,9 @@ namespace ITDictionary
             {
                 Dock = DockStyle.Top,
                 Height = 210,
-                TopColor = Color.FromArgb(25, 40, 110),
-                BottomColor = Color.FromArgb(10, 25, 70),
-                Border = Color.FromArgb(60, 90, 170),
+                TopColor = Color.FromArgb(10, 45, 105),
+                BottomColor = Color.FromArgb(0, 105, 190),
+                Border = Color.FromArgb(0, 90, 170),
                 Radius = 18,
                 BackColor = Bg
             };
@@ -87,8 +89,8 @@ namespace ITDictionary
             {
                 Text = username.Length > 0 ? username.Substring(0, 1).ToUpper() : "?",
                 Font = new Font("Segoe UI", 34, FontStyle.Bold),
-                ForeColor = Color.White,
-                BackColor = Color.RoyalBlue,
+                ForeColor = Color.RoyalBlue,
+                BackColor = Color.White,
                 TextAlign = ContentAlignment.MiddleCenter,
                 Size = new Size(130, 130),
                 Location = new Point(40, 40)
@@ -98,8 +100,8 @@ namespace ITDictionary
             avatar.Region = new Region(circle);
 
             var name = new Label { Text = username, Font = new Font("Segoe UI", 26, FontStyle.Bold), ForeColor = Color.White, BackColor = Color.Transparent, AutoSize = true, Location = new Point(195, 38) };
-            var role = new Label { Text = "USER ACCOUNT", Font = new Font("Segoe UI", 9.5f, FontStyle.Bold), ForeColor = Color.FromArgb(120, 220, 170), BackColor = Color.FromArgb(20, 70, 60), AutoSize = true, Padding = new Padding(8, 4, 8, 4), Location = new Point(200, 112) };
-            var member = new Label { Text = "Member since " + since, Font = new Font("Segoe UI", 12), ForeColor = Muted, BackColor = Color.Transparent, AutoSize = true, Location = new Point(200, 150) };
+            var role = new Label { Text = "USER ACCOUNT", Font = new Font("Segoe UI", 9.5f, FontStyle.Bold), ForeColor = Color.White, BackColor = Color.SeaGreen, AutoSize = true, Padding = new Padding(8, 4, 8, 4), Location = new Point(200, 112) };
+            var member = new Label { Text = "Member since " + since, Font = new Font("Segoe UI", 12), ForeColor = OnBlue, BackColor = Color.Transparent, AutoSize = true, Location = new Point(200, 150) };
 
             card.Controls.AddRange(new Control[] { avatar, name, role, member });
             return card;
@@ -124,16 +126,16 @@ namespace ITDictionary
             {
                 Dock = DockStyle.Fill,
                 Margin = new Padding(0, 0, 20, 0),
-                TopColor = Color.FromArgb(22, 34, 78),
-                BottomColor = Color.FromArgb(14, 22, 52),
-                Border = Color.FromArgb(55, 80, 150),
+                TopColor = Color.White,
+                BottomColor = Color.FromArgb(246, 249, 255),
+                Border = Color.FromArgb(190, 205, 230),
                 Radius = 16,
                 BackColor = Bg
             };
 
             var bar = new Panel { BackColor = accent, Location = new Point(28, 30), Size = new Size(6, 100) };
-            var lblValue = new Label { Text = value, Font = new Font("Segoe UI", 32, FontStyle.Bold), ForeColor = Color.White, BackColor = Color.Transparent, AutoSize = true, Location = new Point(50, 18) };
-            var lblCaption = new Label { Text = caption, Font = new Font("Segoe UI", 12), ForeColor = Muted, BackColor = Color.Transparent, AutoSize = true, Location = new Point(55, 105) };
+            var lblValue = new Label { Text = value, Font = new Font("Segoe UI", 32, FontStyle.Bold), ForeColor = TitleColor, BackColor = Color.Transparent, AutoSize = true, Location = new Point(50, 18) };
+            var lblCaption = new Label { Text = caption, Font = new Font("Segoe UI", 12), ForeColor = TextColor, BackColor = Color.Transparent, AutoSize = true, Location = new Point(55, 105) };
 
             card.Controls.AddRange(new Control[] { bar, lblValue, lblCaption });
             return card;
@@ -148,7 +150,7 @@ namespace ITDictionary
                 Text = "Change Password",
                 Font = new Font("Segoe UI", 11, FontStyle.Bold),
                 ForeColor = Color.White,
-                BackColor = Color.FromArgb(30, 150, 220),
+                BackColor = Color.RoyalBlue,
                 FlatStyle = FlatStyle.Flat,
                 Size = new Size(250, 50),
                 Location = new Point(0, 10),
