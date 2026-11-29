@@ -31,7 +31,7 @@
             System.ComponentModel.ComponentResourceManager resources = new System.ComponentModel.ComponentResourceManager(typeof(LoginForm));
             pictureBox1 = new PictureBox();
             label1 = new Label();
-            label2 = new Label();
+            lblSubtitle = new Label();
             label3 = new Label();
             txtUsername = new TextBox();
             label4 = new Label();
@@ -65,16 +65,16 @@
             label1.TabIndex = 1;
             label1.Text = "Welcome back!";
             // 
-            // label2
+            // lblSubtitle
             // 
-            label2.AutoSize = true;
-            label2.Font = new Font("Segoe UI", 10.2F, FontStyle.Regular, GraphicsUnit.Point, 0);
-            label2.ForeColor = Color.Gray;
-            label2.Location = new Point(502, 95);
-            label2.Name = "label2";
-            label2.Size = new Size(283, 23);
-            label2.TabIndex = 2;
-            label2.Text = "Login in as Admin to manage terms";
+            lblSubtitle.AutoSize = true;
+            lblSubtitle.Font = new Font("Segoe UI", 10.2F, FontStyle.Regular, GraphicsUnit.Point, 0);
+            lblSubtitle.ForeColor = Color.Gray;
+            lblSubtitle.Location = new Point(502, 95);
+            lblSubtitle.Name = "lblSubtitle";
+            lblSubtitle.Size = new Size(283, 23);
+            lblSubtitle.TabIndex = 2;
+            lblSubtitle.Text = "Login in as Admin to manage terms";
             // 
             // label3
             // 
@@ -193,7 +193,7 @@
             Controls.Add(label4);
             Controls.Add(txtUsername);
             Controls.Add(label3);
-            Controls.Add(label2);
+            Controls.Add(lblSubtitle);
             Controls.Add(label1);
             Controls.Add(pictureBox1);
             FormBorderStyle = FormBorderStyle.FixedDialog;
@@ -211,7 +211,7 @@
 
         private PictureBox pictureBox1;
         private Label label1;
-        private Label label2;
+        private Label lblSubtitle;
         private Label label3;
         private TextBox txtUsername;
         private Label label4;

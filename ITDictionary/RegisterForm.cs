@@ -4,11 +4,27 @@ namespace ITDictionary
 {
     public partial class RegisterForm : Form
     {
+        private readonly bool forAdmin;
+
         public string CreatedUsername { get; private set; } = "";
 
-        public RegisterForm()
+        private IMongoCollection<Admin> Accounts => forAdmin ? Database.Admins : Database.Users;
+
+        public RegisterForm(bool forAdmin)
         {
             InitializeComponent();
+            this.forAdmin = forAdmin;
+
+            if (forAdmin)
+            {
+                Text = "Create Admin Account";
+                lblSubtitle.Text = "Register a new admin account";
+            }
+            else
+            {
+                Text = "Create User Account";
+                lblSubtitle.Text = "Register to start using IT Dictionary";
+            }
 
             txtNewPassword.TextChanged += (s, e) => UpdatePasswordChecks();
             txtConfirmPassword.TextChanged += (s, e) => UpdatePasswordChecks();
@@ -106,9 +122,9 @@ namespace ITDictionary
         {
             MessageBox.Show(
                 "IT Dictionary - Terms and Conditions\n\n" +
-                "1. This admin account is for managing IT terms only.\n" +
+                "1. This account is for using the IT Dictionary only.\n" +
                 "2. Do not share your username and password with others.\n" +
-                "3. Add, edit, or delete terms responsibly and make sure the information is correct.\n" +
+                "3. Admin accounts must add, edit, or delete terms responsibly.\n" +
                 "4. Your password is stored securely in hashed form.\n" +
                 "5. The developers may remove accounts that misuse the system.",
                 "Terms and Conditions", MessageBoxButtons.OK, MessageBoxIcon.Information);
@@ -121,20 +137,20 @@ namespace ITDictionary
 
             if (username.Length < 4)
             {
-                MessageBox.Show("Username must be at least 4 characters.", "Create Account",
+                MessageBox.Show("Username must be at least 4 characters.", Text,
                     MessageBoxButtons.OK, MessageBoxIcon.Warning);
                 return;
             }
 
-            if (Database.Admins.Find(a => a.Username == username).Any())
+            if (Accounts.Find(a => a.Username == username).Any())
             {
-                MessageBox.Show("This username is already taken. Please choose another one.", "Create Account",
+                MessageBox.Show("This username is already taken. Please choose another one.", Text,
                     MessageBoxButtons.OK, MessageBoxIcon.Warning);
                 return;
             }
 
             string salt = PasswordHelper.CreateSalt();
-            Database.Admins.InsertOne(new Admin
+            Accounts.InsertOne(new Admin
             {
                 Username = username,
                 Salt = salt,
@@ -142,7 +158,7 @@ namespace ITDictionary
             });
 
             CreatedUsername = username;
-            MessageBox.Show("Account created successfully! You can now log in.", "Create Account",
+            MessageBox.Show("Account created successfully! You can now log in.", Text,
                 MessageBoxButtons.OK, MessageBoxIcon.Information);
 
             DialogResult = DialogResult.OK;

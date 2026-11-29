@@ -31,7 +31,7 @@
             System.ComponentModel.ComponentResourceManager resources = new System.ComponentModel.ComponentResourceManager(typeof(RegisterForm));
             pictureBox1 = new PictureBox();
             label1 = new Label();
-            label2 = new Label();
+            this.lblSubtitle = new Label();
             label3 = new Label();
             txtNewUsername = new TextBox();
             label5 = new Label();
@@ -75,16 +75,16 @@
             label1.TabIndex = 1;
             label1.Text = "Create Account";
             // 
-            // label2
+            // lblSubtitle
             // 
-            label2.AutoSize = true;
-            label2.Font = new Font("Segoe UI", 10.2F, FontStyle.Regular, GraphicsUnit.Point, 0);
-            label2.ForeColor = Color.Gray;
-            label2.Location = new Point(522, 65);
-            label2.Name = "label2";
-            label2.Size = new Size(240, 23);
-            label2.TabIndex = 2;
-            label2.Text = "Register a new admin account";
+            this.lblSubtitle.AutoSize = true;
+            this.lblSubtitle.Font = new Font("Segoe UI", 10.2F, FontStyle.Regular, GraphicsUnit.Point, 0);
+            this.lblSubtitle.ForeColor = Color.Gray;
+            this.lblSubtitle.Location = new Point(522, 65);
+            this.lblSubtitle.Name = "lblSubtitle";
+            this.lblSubtitle.Size = new Size(240, 23);
+            this.lblSubtitle.TabIndex = 2;
+            this.lblSubtitle.Text = "Register a new admin account";
             // 
             // label3
             // 
@@ -235,10 +235,10 @@
             lnkTerms.ForeColor = Color.RoyalBlue;
             lnkTerms.Location = new Point(635, 497);
             lnkTerms.Name = "lnkTerms";
-            lnkTerms.Size = new Size(176, 23);
+            lnkTerms.Size = new Size(183, 23);
             lnkTerms.TabIndex = 17;
             lnkTerms.TabStop = true;
-            lnkTerms.Text = "Terms and Condition";
+            lnkTerms.Text = "Terms and Conditions";
             // 
             // btnCreate
             // 
@@ -289,7 +289,7 @@
             Controls.Add(label5);
             Controls.Add(txtNewUsername);
             Controls.Add(label3);
-            Controls.Add(label2);
+            Controls.Add(this.lblSubtitle);
             Controls.Add(label1);
             Controls.Add(pictureBox1);
             FormBorderStyle = FormBorderStyle.FixedDialog;
@@ -308,7 +308,7 @@
 
         private PictureBox pictureBox1;
         private Label label1;
-        private Label label2;
+        private Label lblSubtitle;
         private Label label3;
         private TextBox txtNewUsername;
         private Label label5;
