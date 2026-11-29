@@ -3,6 +3,7 @@ using MongoDB.Bson.Serialization.Attributes;
 
 namespace ITDictionary
 {
+    [BsonIgnoreExtraElements]
     public class Term
     {
         [BsonId]
@@ -12,5 +13,6 @@ namespace ITDictionary
         public string Category { get; set; } = "";
         public string Definition { get; set; } = "";
         public string Example { get; set; } = "";
+        public int Views { get; set; } = 0;
     }
 }

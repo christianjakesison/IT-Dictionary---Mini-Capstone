@@ -37,6 +37,7 @@
             lstTerms = new ListBox();
             txtDetails = new TextBox();
             btnAdmin = new Button();
+            btnFavorite = new Button();
             ((System.ComponentModel.ISupportInitialize)pictureBox1).BeginInit();
             SuspendLayout();
             // 
@@ -125,6 +126,21 @@
             btnAdmin.Text = "Admin Login";
             btnAdmin.UseVisualStyleBackColor = false;
             // 
+            // btnFavorite
+            // 
+            btnFavorite.Anchor = AnchorStyles.Top | AnchorStyles.Right;
+            btnFavorite.BackColor = Color.RoyalBlue;
+            btnFavorite.FlatStyle = FlatStyle.Flat;
+            btnFavorite.Font = new Font("Segoe UI", 10.2F, FontStyle.Bold, GraphicsUnit.Point, 0);
+            btnFavorite.ForeColor = Color.White;
+            btnFavorite.Location = new Point(690, 185);
+            btnFavorite.Name = "btnFavorite";
+            btnFavorite.Size = new Size(250, 38);
+            btnFavorite.TabIndex = 8;
+            btnFavorite.Text = "Add to Favorites";
+            btnFavorite.UseVisualStyleBackColor = false;
+            btnFavorite.Visible = false;
+            // 
             // Form1
             // 
             AutoScaleDimensions = new SizeF(8F, 20F);
@@ -132,6 +148,7 @@
             BackgroundImage = (Image)resources.GetObject("$this.BackgroundImage");
             BackgroundImageLayout = ImageLayout.Stretch;
             ClientSize = new Size(982, 653);
+            Controls.Add(btnFavorite);
             Controls.Add(btnAdmin);
             Controls.Add(txtDetails);
             Controls.Add(lstTerms);
@@ -158,5 +175,6 @@
         private ListBox lstTerms;
         private TextBox txtDetails;
         private Button btnAdmin;
+        private Button btnFavorite;
     }
 }

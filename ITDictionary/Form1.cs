@@ -8,13 +8,19 @@ namespace ITDictionary
     {
         private readonly RichTextBox rtbDetails = new RichTextBox();
         private readonly string username;
+        private readonly string mode;
+        private bool ready = false;
+        private bool loading = false;
 
-        public Form1(string username)
+        public Form1(string username, string mode = "all")
         {
             InitializeComponent();
             this.username = username;
+            this.mode = mode;
 
-            Text = $"IT Dictionary - Welcome, {username}!";
+            Text = mode == "favorites" ? "IT Dictionary - My Favorites"
+                 : mode == "recent" ? "IT Dictionary - Recently Viewed"
+                 : $"IT Dictionary - Welcome, {username}!";
 
             rtbDetails.Bounds = txtDetails.Bounds;
             rtbDetails.ReadOnly = true;
@@ -25,12 +31,23 @@ namespace ITDictionary
             rtbDetails.BringToFront();
             txtDetails.Visible = false;
 
+            btnFavorite.Size = new Size(250, 38);
+            btnFavorite.Location = new Point(rtbDetails.Right - btnFavorite.Width - 20, rtbDetails.Top + 15);
+            btnFavorite.FlatStyle = FlatStyle.Flat;
+            btnFavorite.FlatAppearance.BorderSize = 0;
+            btnFavorite.ForeColor = Color.White;
+            btnFavorite.Font = new Font("Segoe UI", 10, FontStyle.Bold);
+            btnFavorite.Cursor = Cursors.Hand;
+            btnFavorite.Visible = false;
+            btnFavorite.BringToFront();
+
             lstTerms.IntegralHeight = false;
             lstTerms.Font = new Font("Segoe UI", 13);
 
             lstTerms.Anchor = AnchorStyles.Top | AnchorStyles.Bottom | AnchorStyles.Left;
             rtbDetails.Anchor = AnchorStyles.Top | AnchorStyles.Bottom | AnchorStyles.Left | AnchorStyles.Right;
             btnAdmin.Anchor = AnchorStyles.Top | AnchorStyles.Right;
+            btnFavorite.Anchor = AnchorStyles.Top | AnchorStyles.Right;
             WindowState = FormWindowState.Maximized;
 
             cmbCategory.Items.Add("All");
@@ -43,18 +60,30 @@ namespace ITDictionary
             txtSearch.TextChanged += (s, e) => LoadTerms();
             cmbCategory.SelectedIndexChanged += (s, e) => LoadTerms();
             lstTerms.SelectedIndexChanged += (s, e) => ShowDetails();
+            btnFavorite.Click += (s, e) => ToggleFavorite();
             btnAdmin.Text = "← Back to Home";
+            int adminRight = btnAdmin.Right;
+            btnAdmin.Width = 190;
+            btnAdmin.Left = adminRight - btnAdmin.Width;
             btnAdmin.Click += (s, e) => Close();
 
             Shown += (s, e) =>
             {
                 lstTerms.ClearSelected();
-                ShowWelcome();
+                ShowIntro();
+                ready = true;
             };
+        }
+
+        private Admin? CurrentUser()
+        {
+            return Database.Users.Find(u => u.Username == username).FirstOrDefault();
         }
 
         private void LoadTerms()
         {
+            loading = true;
+
             var f = Builders<Term>.Filter;
             var filter = f.Empty;
 
@@ -66,17 +95,38 @@ namespace ITDictionary
             if (category != "All")
                 filter &= f.Eq(t => t.Category, category);
 
-            var terms = Database.Terms.Find(filter).SortBy(t => t.Word).ToList();
+            var terms = Database.Terms.Find(filter).ToList();
+
+            if (mode == "favorites")
+            {
+                var favorites = CurrentUser()?.Favorites ?? new List<string>();
+                terms = terms.Where(t => t.Id != null && favorites.Contains(t.Id))
+                             .OrderBy(t => t.Word).ToList();
+            }
+            else if (mode == "recent")
+            {
+                var recent = CurrentUser()?.RecentlyViewed ?? new List<string>();
+                terms = terms.Where(t => t.Id != null && recent.Contains(t.Id))
+                             .OrderBy(t => recent.IndexOf(t.Id!)).ToList();
+            }
+            else
+            {
+                terms = terms.OrderBy(t => t.Word).ToList();
+            }
+
             lstTerms.DataSource = terms;
             lstTerms.DisplayMember = "Word";
             lstTerms.ClearSelected();
 
+            loading = false;
+
             if (keyword == "" && category == "All")
             {
-                ShowWelcome();
+                ShowIntro();
                 return;
             }
 
+            btnFavorite.Visible = false;
             rtbDetails.Clear();
             if (terms.Count == 0)
             {
@@ -92,6 +142,53 @@ namespace ITDictionary
             }
         }
 
+        private void ShowIntro()
+        {
+            btnFavorite.Visible = false;
+
+            if (mode == "all")
+            {
+                ShowWelcome();
+                return;
+            }
+
+            int count = lstTerms.Items.Count;
+            string word = count == 1 ? "term" : "terms";
+            rtbDetails.Clear();
+
+            if (mode == "favorites")
+            {
+                AddText("My Favorites\n", 30, FontStyle.Bold, Color.DarkGoldenrod);
+                if (count == 0)
+                {
+                    AddText("You have no favorite terms yet.\n\n", 18, FontStyle.Regular, Color.Navy);
+                    AddText("Open IT Dictionary, click a term, then click \"Add to Favorites\".", 15, FontStyle.Regular, Color.DimGray);
+                }
+                else
+                {
+                    AddText($"You have {count} favorite {word}.\n\n", 18, FontStyle.Regular, Color.Navy);
+                    AddText("Click a term on the left to view it.", 15, FontStyle.Regular, Color.DimGray);
+                }
+            }
+            else
+            {
+                AddText("Recently Viewed\n", 30, FontStyle.Bold, Color.SeaGreen);
+                if (count == 0)
+                {
+                    AddText("You have not viewed any terms yet.\n\n", 18, FontStyle.Regular, Color.Navy);
+                    AddText("Open IT Dictionary and click a term to start.", 15, FontStyle.Regular, Color.DimGray);
+                }
+                else
+                {
+                    AddText($"Your last {count} viewed {word}, newest first.\n\n", 18, FontStyle.Regular, Color.Navy);
+                    AddText("Click a term on the left to view it again.", 15, FontStyle.Regular, Color.DimGray);
+                }
+            }
+
+            rtbDetails.SelectionStart = 0;
+            rtbDetails.ScrollToCaret();
+        }
+
         private void ShowWelcome()
         {
             var all = Database.Terms.Find(FilterDefinition<Term>.Empty).ToList();
@@ -103,7 +200,8 @@ namespace ITDictionary
             AddText("How to use:\n", 18, FontStyle.Bold, Color.Navy);
             AddText("1.  Type a word in the Search box.\n", 15, FontStyle.Regular, Color.Black);
             AddText("2.  Choose a Category to filter the list.\n", 15, FontStyle.Regular, Color.Black);
-            AddText("3.  Click any term on the left to see its meaning and example.\n\n", 15, FontStyle.Regular, Color.Black);
+            AddText("3.  Click any term on the left to see its meaning and example.\n", 15, FontStyle.Regular, Color.Black);
+            AddText("4.  Click \"Add to Favorites\" to save a term.\n\n", 15, FontStyle.Regular, Color.Black);
 
             if (all.Count > 0)
             {
@@ -122,11 +220,16 @@ namespace ITDictionary
 
         private void ShowDetails()
         {
+            if (!ready || loading) return;
             if (lstTerms.SelectedItem is not Term t) return;
+
+            RecordView(t);
+
+            string times = t.Views == 1 ? "time" : "times";
 
             rtbDetails.Clear();
             AddText(t.Word + "\n", 30, FontStyle.Bold, Color.Navy);
-            AddText("Category: " + t.Category + "\n\n", 14, FontStyle.Bold, Color.RoyalBlue);
+            AddText($"Category: {t.Category}   •   Viewed {t.Views} {times}\n\n", 14, FontStyle.Bold, Color.RoyalBlue);
 
             AddText("What is " + t.Word + "?\n", 18, FontStyle.Bold, Color.Navy);
             AddText(t.Definition + "\n\n", 16, FontStyle.Regular, Color.Black);
@@ -136,6 +239,50 @@ namespace ITDictionary
 
             rtbDetails.SelectionStart = 0;
             rtbDetails.ScrollToCaret();
+
+            UpdateFavoriteButton(t);
+        }
+
+        private void RecordView(Term t)
+        {
+            if (t.Id == null) return;
+
+            Database.Terms.UpdateOne(x => x.Id == t.Id, Builders<Term>.Update.Inc(x => x.Views, 1));
+            t.Views++;
+
+            Database.Users.UpdateOne(u => u.Username == username,
+                Builders<Admin>.Update.Pull(u => u.RecentlyViewed, t.Id));
+            Database.Users.UpdateOne(u => u.Username == username,
+                Builders<Admin>.Update.PushEach(u => u.RecentlyViewed, new[] { t.Id }, 10, 0));
+        }
+
+        private void UpdateFavoriteButton(Term t)
+        {
+            bool isFavorite = t.Id != null && (CurrentUser()?.Favorites.Contains(t.Id) ?? false);
+
+            btnFavorite.Text = isFavorite ? "★  Remove from Favorites" : "☆  Add to Favorites";
+            btnFavorite.BackColor = isFavorite ? Color.Goldenrod : Color.RoyalBlue;
+            btnFavorite.Visible = true;
+            btnFavorite.BringToFront();
+        }
+
+        private void ToggleFavorite()
+        {
+            if (lstTerms.SelectedItem is not Term t || t.Id == null) return;
+
+            bool isFavorite = CurrentUser()?.Favorites.Contains(t.Id) ?? false;
+
+            if (isFavorite)
+                Database.Users.UpdateOne(u => u.Username == username,
+                    Builders<Admin>.Update.Pull(u => u.Favorites, t.Id));
+            else
+                Database.Users.UpdateOne(u => u.Username == username,
+                    Builders<Admin>.Update.AddToSet(u => u.Favorites, t.Id));
+
+            if (mode == "favorites")
+                LoadTerms();
+            else
+                UpdateFavoriteButton(t);
         }
 
         private void AddText(string text, float size, FontStyle style, Color color, string font = "Segoe UI")
@@ -147,17 +294,6 @@ namespace ITDictionary
             rtbDetails.SelectionFont = new Font(font, size, style);
             rtbDetails.SelectionColor = color;
             rtbDetails.AppendText(text);
-        }
-
-        private void OpenAdminLogin()
-        {
-            using var login = new LoginForm(true);
-            if (login.ShowDialog(this) == DialogResult.OK)
-            {
-                using var admin = new AdminForm(login.LoggedInUsername);
-                admin.ShowDialog(this);
-                LoadTerms();
-            }
         }
     }
 }

@@ -186,9 +186,9 @@ namespace ITDictionary
             grid.Controls.Add(CreateCard("01", "", Color.RoyalBlue, "IT Dictionary",
                 "Search and browse beginner IT terms in 8 categories.", null, OpenDictionary), 0, 0);
             grid.Controls.Add(CreateCard("02", "", Color.FromArgb(230, 170, 30), "Favorites",
-                "Your saved terms, marked with a star, in one place.", null, ComingSoon), 1, 0);
+                "Your saved terms, marked with a star, in one place.", null, OpenFavorites), 1, 0);
             grid.Controls.Add(CreateCard("03", "", Color.FromArgb(40, 170, 140), "Recently Viewed",
-                "Quickly go back to the terms you opened last.", null, ComingSoon), 2, 0);
+                "Quickly go back to the terms you opened last.", null, OpenRecent), 2, 0);
             grid.Controls.Add(CreateCard("04", "", Color.FromArgb(170, 90, 230), "Quiz",
                 "Test what you learned with multiple-choice questions.", null, ComingSoon), 0, 1);
             grid.Controls.Add(CreateCard("05", "", Color.FromArgb(30, 150, 220), "My Profile",
@@ -302,6 +302,18 @@ namespace ITDictionary
             using var dictionary = new Form1(username);
             dictionary.ShowDialog(this);
             LoadWordOfTheDay();
+        }
+
+        private void OpenFavorites()
+        {
+            using var favorites = new Form1(username, "favorites");
+            favorites.ShowDialog(this);
+        }
+
+        private void OpenRecent()
+        {
+            using var recent = new Form1(username, "recent");
+            recent.ShowDialog(this);
         }
 
         private void OpenAdmin()

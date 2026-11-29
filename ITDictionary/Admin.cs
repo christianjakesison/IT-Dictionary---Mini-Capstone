@@ -3,6 +3,7 @@ using MongoDB.Bson.Serialization.Attributes;
 
 namespace ITDictionary
 {
+    [BsonIgnoreExtraElements]
     public class Admin
     {
         [BsonId]
@@ -12,5 +13,7 @@ namespace ITDictionary
         public string PasswordHash { get; set; } = "";
         public string Salt { get; set; } = "";
         public DateTime CreatedAt { get; set; } = DateTime.Now;
+        public List<string> Favorites { get; set; } = new();
+        public List<string> RecentlyViewed { get; set; } = new();
     }
 }
