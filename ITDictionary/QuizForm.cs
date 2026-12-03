@@ -18,9 +18,12 @@ namespace ITDictionary
         private int score = 0;
         private bool answered = false;
 
-        public QuizForm()
+        private readonly string username;
+
+        public QuizForm(string username = "")
         {
             InitializeComponent();
+            this.username = username;
             Load += (s, e) => FitQuiz();
             Resize += (s, e) => FitQuiz();
             StartPosition = FormStartPosition.CenterParent;
@@ -206,6 +209,17 @@ namespace ITDictionary
         {
             int total = questions.Count;
             double percent = score * 100.0 / total;
+
+            if (username != "")
+            {
+                Database.QuizResults.InsertOne(new QuizResult
+                {
+                    Username = username,
+                    Score = score,
+                    Total = total,
+                    TakenAt = DateTime.Now
+                });
+            }
 
             string message =
                 percent == 100 ? "Perfect score! You really know your IT terms!" :

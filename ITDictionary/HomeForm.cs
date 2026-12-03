@@ -486,7 +486,7 @@ namespace ITDictionary
 
         private void OpenRecent() => ShowModule("recent", "Recently Viewed", new Form1(username, "recent"));
 
-        private void OpenQuiz() => ShowModule("quiz", "Quiz", new QuizForm());
+        private void OpenQuiz() => ShowModule("quiz", "Quiz", new QuizForm(username));
 
         private void OpenProfile() => ShowModule("profile", "My Profile", new ProfileForm(username));
 

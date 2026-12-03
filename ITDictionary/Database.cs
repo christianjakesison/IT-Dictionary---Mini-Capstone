@@ -16,6 +16,8 @@ namespace ITDictionary
 
         public static IMongoCollection<Admin> Users => db.GetCollection<Admin>("users");
 
+        public static IMongoCollection<QuizResult> QuizResults => db.GetCollection<QuizResult>("quiz_results");
+
         public static bool CanConnect()
         {
             try
