@@ -33,6 +33,9 @@ namespace ITDictionary
                 .OrderByDescending(x => x.Value)
                 .ToList();
 
+            var userList = Database.Users.Find(FilterDefinition<Admin>.Empty).ToList()
+                .OrderByDescending(u => u.CreatedAt)
+                .ToList();
             var mostViewed = terms.Where(t => t.Views > 0)
                 .OrderByDescending(t => t.Views)
                 .ThenBy(t => t.Word)
@@ -43,7 +46,7 @@ namespace ITDictionary
             Controls.Add(content);
             Controls.Add(BuildTopBar());
 
-            content.Controls.Add(BuildBottom(perCategory, mostViewed));
+            content.Controls.Add(BuildBottom(perCategory, mostViewed, userList));
             content.Controls.Add(Spacer(25));
             content.Controls.Add(BuildStats(terms.Count, perCategory.Count, users, totalViews));
         }
@@ -132,17 +135,64 @@ namespace ITDictionary
             };
         }
 
-        private Control BuildBottom(List<KeyValuePair<string, int>> perCategory, List<Term> mostViewed)
+        private Control BuildBottom(List<KeyValuePair<string, int>> perCategory, List<Term> mostViewed, List<Admin> users)
         {
-            var grid = new TableLayoutPanel { Dock = DockStyle.Fill, ColumnCount = 2, RowCount = 1, BackColor = Bg };
-            grid.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 50f));
-            grid.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 50f));
+            var grid = new TableLayoutPanel { Dock = DockStyle.Fill, ColumnCount = 3, RowCount = 1, BackColor = Bg };
+            grid.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 36f));
+            grid.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 30f));
+            grid.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 34f));
             grid.RowStyles.Add(new RowStyle(SizeType.Percent, 100f));
 
             grid.Controls.Add(BuildCategoryCard(perCategory), 0, 0);
             grid.Controls.Add(BuildMostViewedCard(mostViewed), 1, 0);
+            grid.Controls.Add(BuildUsersCard(users), 2, 0);
 
             return grid;
+        }
+
+        private Control BuildUsersCard(List<Admin> users)
+        {
+            var card = Card();
+            card.Controls.Add(CardTitle($"Registered Users ({users.Count})"));
+
+            var table = new DataGridView
+            {
+                ReadOnly = true,
+                AllowUserToAddRows = false,
+                AllowUserToDeleteRows = false,
+                AllowUserToResizeColumns = false,
+                AllowUserToResizeRows = false,
+                RowHeadersVisible = false,
+                SelectionMode = DataGridViewSelectionMode.FullRowSelect,
+                MultiSelect = false,
+                ScrollBars = ScrollBars.Vertical,
+                BackgroundColor = Color.White,
+                BorderStyle = BorderStyle.None,
+                AutoSizeColumnsMode = DataGridViewAutoSizeColumnsMode.Fill,
+                ColumnHeadersHeightSizeMode = DataGridViewColumnHeadersHeightSizeMode.DisableResizing,
+                ColumnHeadersHeight = 36,
+                EnableHeadersVisualStyles = false
+            };
+            table.RowTemplate.Height = 32;
+            table.DefaultCellStyle.Font = new Font("Segoe UI", 11);
+            table.ColumnHeadersDefaultCellStyle.Font = new Font("Segoe UI", 11, FontStyle.Bold);
+            table.ColumnHeadersDefaultCellStyle.BackColor = Color.FromArgb(232, 241, 252);
+
+            table.Columns.Add("Username", "Username");
+            table.Columns.Add("MemberSince", "Member Since");
+
+            foreach (var u in users)
+                table.Rows.Add(u.Username, u.CreatedAt.ToLocalTime().ToString("MMM d, yyyy"));
+
+            table.ClearSelection();
+            card.Controls.Add(table);
+
+            card.Resize += (s, e) =>
+            {
+                table.Bounds = new Rectangle(28, 70, Math.Max(50, card.Width - 56), Math.Max(50, card.Height - 95));
+            };
+
+            return card;
         }
 
         private Control BuildCategoryCard(List<KeyValuePair<string, int>> perCategory)

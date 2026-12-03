@@ -14,9 +14,19 @@ namespace ITDictionary
         private static readonly Color TextColor = Color.FromArgb(90, 100, 120);
         private static readonly Color OnBlue = Color.FromArgb(200, 220, 250);
 
+        private static readonly Color SideBg = Color.White;
+        private static readonly Color SideActive = Color.FromArgb(225, 235, 252);
+
         private readonly string username;
         private readonly Label lblWord = new Label();
         private readonly Label lblWordDef = new Label();
+        private readonly Panel center = new Panel();
+        private readonly Panel homeView = new Panel();
+        private readonly Dictionary<string, (Panel item, Label icon, Label text, Panel bar)> menu = new();
+        private readonly Label lblTotal = new Label();
+        private readonly Label lblFavCount = new Label();
+        private readonly Label lblViewCount = new Label();
+        private Form? current;
 
         public bool LoggedOut { get; private set; }
 
@@ -34,15 +44,197 @@ namespace ITDictionary
 
             SeedData.Run();
 
-            var content = new Panel { Dock = DockStyle.Fill, Padding = new Padding(30, 25, 30, 20), BackColor = Bg };
-            Controls.Add(content);
+            center.Dock = DockStyle.Fill;
+            center.BackColor = Bg;
+
+            homeView.Dock = DockStyle.Fill;
+            homeView.Padding = new Padding(30, 25, 30, 20);
+            homeView.BackColor = Bg;
+            homeView.AutoScroll = true;
+            homeView.Controls.Add(BuildTip());
+            homeView.Controls.Add(BuildStats());
+            homeView.Controls.Add(BuildSectionTitle());
+            homeView.Controls.Add(BuildHero());
+            center.Controls.Add(homeView);
+
+            Controls.Add(center);
+            Controls.Add(BuildSidebar());
             Controls.Add(BuildTopBar());
 
-            content.Controls.Add(BuildModules());
-            content.Controls.Add(BuildSectionTitle());
-            content.Controls.Add(BuildHero());
+            ShowHome();
+        }
 
-            LoadWordOfTheDay();
+        protected override CreateParams CreateParams
+        {
+            get
+            {
+                var cp = base.CreateParams;
+                cp.ExStyle |= 0x02000000;
+                return cp;
+            }
+        }
+
+        private Control BuildSidebar()
+        {
+            var side = new Panel { Dock = DockStyle.Left, Width = 260, BackColor = SideBg, Padding = new Padding(0, 20, 0, 20) };
+            var items = new (string key, string icon, Color color, string text, Action open)[]
+            {
+                ("home", "\uE80F", Color.FromArgb(12, 45, 100), "Home", new Action(ShowHome)),
+                ("dictionary", "\uE8F1", Color.RoyalBlue, "IT Dictionary", new Action(OpenDictionary)),
+                ("favorites", "\uE735", Color.FromArgb(230, 170, 30), "Favorites", new Action(OpenFavorites)),
+                ("recent", "\uE81C", Color.FromArgb(40, 170, 140), "Recently Viewed", new Action(OpenRecent)),
+                ("quiz", "\uE897", Color.FromArgb(170, 90, 230), "Quiz", new Action(OpenQuiz)),
+                ("profile", "\uE77B", Color.FromArgb(30, 150, 220), "My Profile", new Action(OpenProfile))
+            };
+
+            for (int i = items.Length - 1; i >= 0; i--)
+                side.Controls.Add(CreateMenuItem(items[i].key, items[i].icon, items[i].color, items[i].text, items[i].open));
+
+            side.Controls.Add(new Label
+            {
+                Text = "MENU",
+                Font = new Font("Segoe UI", 9.5f, FontStyle.Bold),
+                ForeColor = TextColor,
+                Dock = DockStyle.Top,
+                Height = 40,
+                Padding = new Padding(28, 0, 0, 0),
+                TextAlign = ContentAlignment.MiddleLeft
+            });
+
+            side.Controls.Add(new Panel { Dock = DockStyle.Right, Width = 1, BackColor = CardBorder });
+
+            return side;
+        }
+
+        private Control CreateMenuItem(string key, string icon, Color color, string text, Action onOpen)
+        {
+            var item = new Panel { Dock = DockStyle.Top, Height = 58, BackColor = SideBg, Cursor = Cursors.Hand };
+            var bar = new Panel { Dock = DockStyle.Left, Width = 5, BackColor = SideBg };
+            var lblIcon = new Label
+            {
+                Text = icon,
+                Font = new Font("Segoe MDL2 Assets", 15),
+                ForeColor = color,
+                BackColor = Color.Transparent,
+                TextAlign = ContentAlignment.MiddleCenter,
+                Size = new Size(40, 40),
+                Location = new Point(24, 9)
+            };
+            var lblText = new Label
+            {
+                Text = text,
+                Font = new Font("Segoe UI", 12.5f),
+                ForeColor = TitleColor,
+                BackColor = Color.Transparent,
+                AutoSize = true,
+                Location = new Point(72, 16)
+            };
+
+            item.Controls.AddRange(new Control[] { bar, lblIcon, lblText });
+            menu[key] = (item, lblIcon, lblText, bar);
+
+            foreach (Control c in new Control[] { item, lblIcon, lblText })
+            {
+                c.Cursor = Cursors.Hand;
+                c.Click += (s, e) => onOpen();
+                c.MouseEnter += (s, e) => { if (item.BackColor != SideActive) item.BackColor = Color.FromArgb(242, 246, 253); };
+                c.MouseLeave += (s, e) =>
+                {
+                    if (item.BackColor != SideActive && !item.ClientRectangle.Contains(item.PointToClient(Cursor.Position)))
+                        item.BackColor = SideBg;
+                };
+            }
+
+            return item;
+        }
+
+        private void SetActive(string key)
+        {
+            foreach (var pair in menu)
+            {
+                bool on = pair.Key == key;
+                pair.Value.item.BackColor = on ? SideActive : SideBg;
+                pair.Value.bar.BackColor = on ? Accent : SideBg;
+                pair.Value.text.ForeColor = on ? Accent : TitleColor;
+                pair.Value.text.Font = new Font("Segoe UI", 12.5f, on ? FontStyle.Bold : FontStyle.Regular);
+            }
+        }
+
+        [System.Runtime.InteropServices.DllImport("user32.dll")]
+        private static extern IntPtr SendMessage(IntPtr hWnd, int msg, IntPtr wParam, IntPtr lParam);
+        private const int WM_SETREDRAW = 0x000B;
+
+        private void Freeze(bool on)
+        {
+            if (!center.IsHandleCreated) return;
+            SendMessage(center.Handle, WM_SETREDRAW, on ? IntPtr.Zero : (IntPtr)1, IntPtr.Zero);
+            if (!on) center.Refresh();
+        }
+
+        private void ShowModule(string key, string title, Form form)
+        {
+            Cursor = Cursors.WaitCursor;
+            Freeze(true);
+            try
+            {
+                CloseCurrent();
+                SetActive(key);
+                Text = "IT Dictionary - " + title;
+
+                form.TopLevel = false;
+                form.FormBorderStyle = FormBorderStyle.None;
+                form.WindowState = FormWindowState.Normal;
+                form.MinimumSize = Size.Empty;
+                form.Dock = DockStyle.Fill;
+                form.BackgroundImage = null;
+                form.FormClosed += (s, e) =>
+                {
+                    if (current == form)
+                    {
+                        current = null;
+                        ShowHome();
+                    }
+                };
+
+                current = form;
+                homeView.Visible = false;
+                center.Controls.Add(form);
+                form.Show();
+                form.BringToFront();
+            }
+            finally
+            {
+                Freeze(false);
+                Cursor = Cursors.Default;
+            }
+        }
+
+        private void CloseCurrent()
+        {
+            if (current == null) return;
+            var old = current;
+            current = null;
+            center.Controls.Remove(old);
+            old.Close();
+            old.Dispose();
+        }
+
+        private void ShowHome()
+        {
+            Freeze(true);
+            try
+            {
+                CloseCurrent();
+                SetActive("home");
+                Text = "IT Dictionary - Home";
+                homeView.Visible = true;
+                LoadWordOfTheDay();
+                LoadStats();
+            }
+            finally
+            {
+                Freeze(false);
+            }
         }
 
         private Control BuildTopBar()
@@ -131,7 +323,7 @@ namespace ITDictionary
 
             var date = new Label { Text = DateTime.Now.ToString("dddd, MMMM d").ToUpper(), Font = new Font("Segoe UI", 10.5f, FontStyle.Bold), ForeColor = Color.FromArgb(160, 205, 255), BackColor = Color.Transparent, AutoSize = true, Location = new Point(40, 32) };
             var hello = new Label { Text = $"{greet}, {username}.", Font = new Font("Segoe UI", 30, FontStyle.Bold), ForeColor = Color.White, BackColor = Color.Transparent, AutoSize = true, Location = new Point(34, 58) };
-            var sub = new Label { Text = "Ready to learn something new? Choose a module to get started.", Font = new Font("Segoe UI", 13), ForeColor = OnBlue, BackColor = Color.Transparent, AutoSize = true, Location = new Point(40, 132) };
+            var sub = new Label { Text = "Ready to learn something new? Choose a module from the menu on the left.", Font = new Font("Segoe UI", 13), ForeColor = OnBlue, BackColor = Color.Transparent, AutoSize = true, Location = new Point(40, 132) };
 
             var wordBox = new GradientPanel
             {
@@ -174,33 +366,25 @@ namespace ITDictionary
         private Control BuildSectionTitle()
         {
             var panel = new Panel { Dock = DockStyle.Top, Height = 95, BackColor = Bg };
-            panel.Controls.Add(new Label { Text = "Modules", Font = new Font("Segoe UI", 18, FontStyle.Bold), ForeColor = TitleColor, AutoSize = true, Location = new Point(5, 25) });
-            panel.Controls.Add(new Label { Text = "Everything you can do in IT Dictionary", Font = new Font("Segoe UI", 10.5f), ForeColor = TextColor, AutoSize = true, Location = new Point(7, 62) });
+            panel.Controls.Add(new Label { Text = "Your Progress", Font = new Font("Segoe UI", 18, FontStyle.Bold), ForeColor = TitleColor, AutoSize = true, Location = new Point(5, 25) });
+            panel.Controls.Add(new Label { Text = "A quick look at your learning so far", Font = new Font("Segoe UI", 10.5f), ForeColor = TextColor, AutoSize = true, Location = new Point(7, 62) });
             return panel;
         }
 
-        private Control BuildModules()
+        private Control BuildStats()
         {
-            var grid = new TableLayoutPanel { Dock = DockStyle.Fill, ColumnCount = 3, RowCount = 2, BackColor = Bg };
+            var grid = new TableLayoutPanel { Dock = DockStyle.Top, Height = 180, ColumnCount = 3, RowCount = 1, BackColor = Bg };
             for (int i = 0; i < 3; i++) grid.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 33.33f));
-            for (int i = 0; i < 2; i++) grid.RowStyles.Add(new RowStyle(SizeType.Percent, 50f));
+            grid.RowStyles.Add(new RowStyle(SizeType.Percent, 100f));
 
-            grid.Controls.Add(CreateCard("01", "", Color.RoyalBlue, "IT Dictionary",
-                "Search and browse beginner IT terms in 8 categories.", null, OpenDictionary), 0, 0);
-            grid.Controls.Add(CreateCard("02", "", Color.FromArgb(230, 170, 30), "Favorites",
-                "Your saved terms, marked with a star, in one place.", null, OpenFavorites), 1, 0);
-            grid.Controls.Add(CreateCard("03", "", Color.FromArgb(40, 170, 140), "Recently Viewed",
-                "Quickly go back to the terms you opened last.", null, OpenRecent), 2, 0);
-            grid.Controls.Add(CreateCard("04", "", Color.FromArgb(170, 90, 230), "Quiz",
-                "Test what you learned with multiple-choice questions.", null, OpenQuiz), 0, 1);
-            grid.Controls.Add(CreateCard("05", "", Color.FromArgb(30, 150, 220), "My Profile",
-                "View your account, stats, and change your password.", null, OpenProfile), 1, 1);
-            
+            grid.Controls.Add(CreateStatCard("\uE8F1", Color.RoyalBlue, lblTotal, "Terms in the dictionary"), 0, 0);
+            grid.Controls.Add(CreateStatCard("\uE735", Color.FromArgb(230, 170, 30), lblFavCount, "My favorite terms"), 1, 0);
+            grid.Controls.Add(CreateStatCard("\uE81C", Color.FromArgb(40, 170, 140), lblViewCount, "Recently viewed terms"), 2, 0);
 
             return grid;
         }
 
-        private Control CreateCard(string number, string icon, Color color, string title, string description, string? badge, Action onOpen)
+        private Control CreateStatCard(string icon, Color color, Label value, string caption)
         {
             var card = new GradientPanel
             {
@@ -216,69 +400,69 @@ namespace ITDictionary
             var lblIcon = new Label
             {
                 Text = icon,
-                Font = new Font("Segoe MDL2 Assets", 24),
+                Font = new Font("Segoe MDL2 Assets", 22),
                 ForeColor = Color.White,
                 BackColor = color,
                 TextAlign = ContentAlignment.MiddleCenter,
                 Size = new Size(64, 64),
-                Location = new Point(28, 24)
+                Location = new Point(28, 30)
             };
             lblIcon.Region = new Region(Round(new Rectangle(0, 0, 64, 64), 14));
 
-            var lblTitle = new Label { Text = title, Font = new Font("Segoe UI", 17, FontStyle.Bold), ForeColor = TitleColor, BackColor = Color.Transparent, AutoSize = true, Location = new Point(26, 105) };
-            var lblDesc = new Label { Text = description, Font = new Font("Segoe UI", 10.5f), ForeColor = TextColor, BackColor = Color.Transparent, AutoSize = false, Location = new Point(28, 145) };
-            var line = new Panel { BackColor = Color.FromArgb(220, 228, 240), Height = 1 };
-            var lblOpen = new Label { Text = "Open module", Font = new Font("Segoe UI", 10.5f, FontStyle.Bold), ForeColor = Accent, BackColor = Color.Transparent, AutoSize = true };
-            var lblArrow = new Label { Text = "→", Font = new Font("Segoe UI", 14, FontStyle.Bold), ForeColor = Accent, BackColor = Color.Transparent, AutoSize = true };
+            value.Font = new Font("Segoe UI", 30, FontStyle.Bold);
+            value.ForeColor = TitleColor;
+            value.BackColor = Color.Transparent;
+            value.AutoSize = true;
+            value.Location = new Point(110, 18);
 
-            card.Controls.AddRange(new Control[] { lblIcon, lblTitle, lblDesc, line, lblOpen, lblArrow });
+            var lblCaption = new Label { Text = caption, Font = new Font("Segoe UI", 12), ForeColor = TextColor, BackColor = Color.Transparent, AutoSize = true, Location = new Point(115, 82) };
 
-            Label? lblBadge = null;
-            if (badge != null)
-            {
-                lblBadge = new Label
-                {
-                    Text = badge,
-                    Font = new Font("Segoe UI", 8.5f, FontStyle.Bold),
-                    ForeColor = Color.FromArgb(255, 220, 120),
-                    BackColor = Color.FromArgb(120, 90, 20),
-                    AutoSize = true,
-                    Padding = new Padding(8, 4, 8, 4)
-                };
-                card.Controls.Add(lblBadge);
-            }
-
-            card.Resize += (s, e) =>
-            {
-                if (lblBadge != null)
-                    lblBadge.Location = new Point(card.Width - lblBadge.Width - 28, 30);
-                lblDesc.Size = new Size(Math.Max(50, card.Width - 56), 44);
-                line.Bounds = new Rectangle(28, card.Height - 58, Math.Max(10, card.Width - 56), 1);
-                lblOpen.Location = new Point(28, card.Height - 46);
-                lblArrow.Location = new Point(card.Width - lblArrow.Width - 26, card.Height - 50);
-            };
-
-            void Hover(bool on)
-            {
-                card.Border = on ? Accent : CardBorder;
-                card.Invalidate();
-            }
-
-            var all = card.Controls.Cast<Control>().ToList();
-            all.Add(card);
-            foreach (var c in all)
-            {
-                c.Cursor = Cursors.Hand;
-                c.Click += (s, e) => onOpen();
-                c.MouseEnter += (s, e) => Hover(true);
-                c.MouseLeave += (s, e) =>
-                {
-                    if (!card.ClientRectangle.Contains(card.PointToClient(Cursor.Position)))
-                        Hover(false);
-                };
-            }
-
+            card.Controls.AddRange(new Control[] { lblIcon, value, lblCaption });
             return card;
+        }
+
+        private Control BuildTip()
+        {
+            var tip = new GradientPanel
+            {
+                Dock = DockStyle.Top,
+                Height = 90,
+                TopColor = Color.White,
+                BottomColor = Color.FromArgb(246, 249, 255),
+                Border = CardBorder,
+                Radius = 16,
+                BackColor = Bg
+            };
+            tip.Controls.Add(new Label
+            {
+                Text = "\uE82F",
+                Font = new Font("Segoe MDL2 Assets", 20),
+                ForeColor = Color.FromArgb(230, 170, 30),
+                BackColor = Color.Transparent,
+                AutoSize = true,
+                Location = new Point(28, 28)
+            });
+            tip.Controls.Add(new Label
+            {
+                Text = "Tip: Click a module in the menu on the left. It will open here in the center of the screen.",
+                Font = new Font("Segoe UI", 12),
+                ForeColor = TitleColor,
+                BackColor = Color.Transparent,
+                AutoSize = true,
+                Location = new Point(75, 32)
+            });
+
+            var wrap = new Panel { Dock = DockStyle.Top, Height = 110, Padding = new Padding(10, 20, 10, 0), BackColor = Bg };
+            wrap.Controls.Add(tip);
+            return wrap;
+        }
+
+        private void LoadStats()
+        {
+            lblTotal.Text = Database.Terms.CountDocuments(FilterDefinition<Term>.Empty).ToString();
+            var user = Database.Users.Find(Builders<Admin>.Filter.Eq(u => u.Username, username)).FirstOrDefault();
+            lblFavCount.Text = (user?.Favorites?.Count ?? 0).ToString();
+            lblViewCount.Text = (user?.RecentlyViewed?.Count ?? 0).ToString();
         }
 
         private void LoadWordOfTheDay()
@@ -296,44 +480,15 @@ namespace ITDictionary
             lblWordDef.Text = today.Definition;
         }
 
-        private void OpenDictionary()
-        {
-            using var dictionary = new Form1(username);
-            dictionary.ShowDialog(this);
-            LoadWordOfTheDay();
-        }
+        private void OpenDictionary() => ShowModule("dictionary", "Dictionary", new Form1(username));
 
-        private void OpenFavorites()
-        {
-            using var favorites = new Form1(username, "favorites");
-            favorites.ShowDialog(this);
-        }
+        private void OpenFavorites() => ShowModule("favorites", "My Favorites", new Form1(username, "favorites"));
 
-        private void OpenRecent()
-        {
-            using var recent = new Form1(username, "recent");
-            recent.ShowDialog(this);
-        }
+        private void OpenRecent() => ShowModule("recent", "Recently Viewed", new Form1(username, "recent"));
 
-        private void OpenQuiz()
-        {
-            using var quiz = new QuizForm();
-            quiz.ShowDialog(this);
-        }
+        private void OpenQuiz() => ShowModule("quiz", "Quiz", new QuizForm());
 
-        private void OpenProfile()
-        {
-            using var profile = new ProfileForm(username);
-            profile.ShowDialog(this);
-        }
-
-
-
-        private void ComingSoon()
-        {
-            MessageBox.Show("This module is coming soon!", "IT Dictionary",
-                MessageBoxButtons.OK, MessageBoxIcon.Information);
-        }
+        private void OpenProfile() => ShowModule("profile", "My Profile", new ProfileForm(username));
 
         private void Logout()
         {

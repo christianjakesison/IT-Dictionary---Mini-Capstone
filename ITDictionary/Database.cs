@@ -10,6 +10,8 @@ namespace ITDictionary
 
         public static IMongoCollection<Term> Terms => db.GetCollection<Term>("terms");
 
+        public static IMongoCollection<Term> DeletedTerms => db.GetCollection<Term>("deleted_terms");
+
         public static IMongoCollection<Admin> Admins => db.GetCollection<Admin>("admins");
 
         public static IMongoCollection<Admin> Users => db.GetCollection<Admin>("users");

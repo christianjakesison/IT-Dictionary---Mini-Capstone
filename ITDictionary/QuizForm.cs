@@ -21,6 +21,8 @@ namespace ITDictionary
         public QuizForm()
         {
             InitializeComponent();
+            Load += (s, e) => FitQuiz();
+            Resize += (s, e) => FitQuiz();
             StartPosition = FormStartPosition.CenterParent;
 
             optionButtons = new[] { btnA, btnB, btnC, btnD };
@@ -35,6 +37,7 @@ namespace ITDictionary
                 b.Cursor = Cursors.Hand;
                 b.Click += (s, e) => CheckAnswer((Button)s!);
             }
+
 
             btnNext.FlatStyle = FlatStyle.Flat;
             btnNext.FlatAppearance.BorderSize = 0;
@@ -51,6 +54,57 @@ namespace ITDictionary
             StartQuiz();
         }
 
+        private Panel? quizBox;
+        private float quizScale = 1f;
+        private Size quizBaseSize;
+
+        private void FitQuiz()
+        {
+            if (ClientSize.Width < 100 || ClientSize.Height < 100) return;
+
+            if (quizBox == null)
+            {
+                var items = Controls.Cast<Control>().ToList();
+                if (items.Count == 0) return;
+
+                int left = items.Min(c => c.Left);
+                int top = items.Min(c => c.Top);
+                int right = items.Max(c => c.Right);
+                int bottom = items.Max(c => c.Bottom);
+
+                quizBox = new Panel { BackColor = BackColor, Size = new Size(right - left + 20, bottom - top + 20) };
+
+                SuspendLayout();
+                foreach (var c in items)
+                {
+                    c.Anchor = AnchorStyles.Top | AnchorStyles.Left;
+                    c.Dock = DockStyle.None;
+                    Controls.Remove(c);
+                    c.Location = new Point(c.Left - left + 10, c.Top - top + 10);
+                    quizBox.Controls.Add(c);
+                }
+                Controls.Add(quizBox);
+                ResumeLayout();
+
+                quizBaseSize = quizBox.Size;
+            }
+
+            float target = Math.Min((ClientSize.Width - 60f) / quizBaseSize.Width,
+                                    (ClientSize.Height - 60f) / quizBaseSize.Height);
+            target = Math.Max(1f, Math.Min(target, 1.7f));
+
+            if (Math.Abs(target - quizScale) > 0.02f)
+            {
+                float f = target / quizScale;
+                quizBox.Scale(new SizeF(f, f));
+                foreach (Control c in quizBox.Controls)
+                    c.Font = new Font(c.Font.FontFamily, c.Font.Size * f, c.Font.Style);
+                quizScale = target;
+            }
+
+            quizBox.Location = new Point(Math.Max(0, (ClientSize.Width - quizBox.Width) / 2),
+                                         Math.Max(0, (ClientSize.Height - quizBox.Height) / 3));
+        }
         private void StartQuiz()
         {
             if (allTerms.Count < 4)

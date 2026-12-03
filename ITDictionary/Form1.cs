@@ -7,6 +7,7 @@ namespace ITDictionary
     public partial class Form1 : Form
     {
         private readonly RichTextBox rtbDetails = new RichTextBox();
+        private readonly ComboBox cmbSort = new ComboBox();
         private readonly string username;
         private readonly string mode;
         private bool ready = false;
@@ -24,41 +25,39 @@ namespace ITDictionary
 
             rtbDetails.Bounds = txtDetails.Bounds;
             rtbDetails.ReadOnly = true;
+            rtbDetails.TabStop = false;
+            rtbDetails.Cursor = Cursors.Arrow;
             rtbDetails.BackColor = Color.White;
             rtbDetails.BorderStyle = BorderStyle.FixedSingle;
             rtbDetails.ScrollBars = RichTextBoxScrollBars.Vertical;
+            rtbDetails.Enter += (s, e) => lstTerms.Focus();
             Controls.Add(rtbDetails);
             rtbDetails.BringToFront();
             txtDetails.Visible = false;
 
-            btnFavorite.Size = new Size(250, 38);
-            btnFavorite.Location = new Point(rtbDetails.Right - btnFavorite.Width - 20, rtbDetails.Top + 15);
-            btnFavorite.FlatStyle = FlatStyle.Flat;
-            btnFavorite.FlatAppearance.BorderSize = 0;
-            btnFavorite.ForeColor = Color.White;
-            btnFavorite.Font = new Font("Segoe UI", 10, FontStyle.Bold);
-            btnFavorite.Cursor = Cursors.Hand;
-            btnFavorite.Visible = false;
-            btnFavorite.BringToFront();
-
             lstTerms.IntegralHeight = false;
             lstTerms.Font = new Font("Segoe UI", 13);
+
+            ArrangeToolbar();
 
             lstTerms.Anchor = AnchorStyles.Top | AnchorStyles.Bottom | AnchorStyles.Left;
             rtbDetails.Anchor = AnchorStyles.Top | AnchorStyles.Bottom | AnchorStyles.Left | AnchorStyles.Right;
             btnAdmin.Anchor = AnchorStyles.Top | AnchorStyles.Right;
-            btnFavorite.Anchor = AnchorStyles.Top | AnchorStyles.Right;
             WindowState = FormWindowState.Maximized;
 
             cmbCategory.Items.Add("All");
             cmbCategory.Items.AddRange(SeedData.Categories);
             cmbCategory.SelectedIndex = 0;
 
+            cmbSort.Items.AddRange(new object[] { "A → Z", "Z → A" });
+            cmbSort.SelectedIndex = 0;
+
             SeedData.Run();
             LoadTerms();
 
             txtSearch.TextChanged += (s, e) => LoadTerms();
             cmbCategory.SelectedIndexChanged += (s, e) => LoadTerms();
+            cmbSort.SelectedIndexChanged += (s, e) => LoadTerms();
             lstTerms.SelectedIndexChanged += (s, e) => ShowDetails();
             btnFavorite.Click += (s, e) => ToggleFavorite();
             btnAdmin.Text = "← Back to Home";
@@ -67,12 +66,79 @@ namespace ITDictionary
             btnAdmin.Left = adminRight - btnAdmin.Width;
             btnAdmin.Click += (s, e) => Close();
 
-            Shown += (s, e) =>
+            Load += (s, e) =>
             {
                 lstTerms.ClearSelected();
                 ShowIntro();
                 ready = true;
             };
+        }
+
+        private void ArrangeToolbar()
+        {
+            var lblCategory = Controls.OfType<Label>()
+                .FirstOrDefault(l => l.Text.StartsWith("Category", StringComparison.OrdinalIgnoreCase));
+
+            int gap = txtSearch.Height / 2;
+            int y = txtSearch.Top;
+
+            txtSearch.Width = txtSearch.Width * 3 / 4;
+
+            int x = txtSearch.Right + gap * 2;
+            if (lblCategory != null)
+            {
+                lblCategory.Left = x;
+                x = lblCategory.Right + gap / 2;
+            }
+            cmbCategory.Left = x;
+            cmbCategory.Top = y;
+            x = cmbCategory.Right + gap * 2;
+
+            var lblSort = new Label
+            {
+                Text = "Sort:",
+                Font = lblCategory?.Font ?? Font,
+                ForeColor = lblCategory?.ForeColor ?? Color.Black,
+                BackColor = Color.Transparent,
+                AutoSize = true,
+                Visible = mode != "recent"
+            };
+            Controls.Add(lblSort);
+            lblSort.Location = new Point(x, lblCategory?.Top ?? y);
+            lblSort.BringToFront();
+
+            cmbSort.DropDownStyle = ComboBoxStyle.DropDownList;
+            cmbSort.Font = cmbCategory.Font;
+            cmbSort.Width = cmbCategory.Width * 3 / 4;
+            cmbSort.Visible = mode != "recent";
+            Controls.Add(cmbSort);
+            cmbSort.Location = new Point(lblSort.Right + gap / 2, y);
+            cmbSort.BringToFront();
+
+            x = mode != "recent" ? cmbSort.Right + gap * 2 : x;
+
+            btnFavorite.AutoSize = true;
+            btnFavorite.AutoSizeMode = AutoSizeMode.GrowOnly;
+            btnFavorite.Padding = new Padding(gap, 0, gap, 0);
+            btnFavorite.Height = cmbCategory.Height + 6;
+            btnFavorite.Location = new Point(x, y - 3);
+            btnFavorite.FlatStyle = FlatStyle.Flat;
+            btnFavorite.FlatAppearance.BorderSize = 0;
+            btnFavorite.ForeColor = Color.White;
+            btnFavorite.Font = new Font("Segoe UI", 10, FontStyle.Bold);
+            btnFavorite.Cursor = Cursors.Hand;
+            btnFavorite.Anchor = AnchorStyles.Top | AnchorStyles.Left;
+            btnFavorite.Text = "☆  Add to Favorites";
+            btnFavorite.BringToFront();
+            SetFavoriteButton(false, false);
+        }
+
+        private void SetFavoriteButton(bool enabled, bool isFavorite)
+        {
+            btnFavorite.Visible = true;
+            btnFavorite.Enabled = enabled;
+            btnFavorite.Text = isFavorite ? "★  Remove from Favorites" : "☆  Add to Favorites";
+            btnFavorite.BackColor = !enabled ? Color.DarkGray : isFavorite ? Color.Goldenrod : Color.RoyalBlue;
         }
 
         private Admin? CurrentUser()
@@ -96,14 +162,9 @@ namespace ITDictionary
                 filter &= f.Eq(t => t.Category, category);
 
             var terms = Database.Terms.Find(filter).ToList();
+            bool descending = cmbSort.SelectedIndex == 1;
 
-            if (mode == "favorites")
-            {
-                var favorites = CurrentUser()?.Favorites ?? new List<string>();
-                terms = terms.Where(t => t.Id != null && favorites.Contains(t.Id))
-                             .OrderBy(t => t.Word).ToList();
-            }
-            else if (mode == "recent")
+            if (mode == "recent")
             {
                 var recent = CurrentUser()?.RecentlyViewed ?? new List<string>();
                 terms = terms.Where(t => t.Id != null && recent.Contains(t.Id))
@@ -111,7 +172,15 @@ namespace ITDictionary
             }
             else
             {
-                terms = terms.OrderBy(t => t.Word).ToList();
+                if (mode == "favorites")
+                {
+                    var favorites = CurrentUser()?.Favorites ?? new List<string>();
+                    terms = terms.Where(t => t.Id != null && favorites.Contains(t.Id)).ToList();
+                }
+
+                terms = descending
+                    ? terms.OrderByDescending(t => t.Word, StringComparer.OrdinalIgnoreCase).ToList()
+                    : terms.OrderBy(t => t.Word, StringComparer.OrdinalIgnoreCase).ToList();
             }
 
             lstTerms.DataSource = terms;
@@ -126,7 +195,7 @@ namespace ITDictionary
                 return;
             }
 
-            btnFavorite.Visible = false;
+            SetFavoriteButton(false, false);
             rtbDetails.Clear();
             if (terms.Count == 0)
             {
@@ -144,7 +213,7 @@ namespace ITDictionary
 
         private void ShowIntro()
         {
-            btnFavorite.Visible = false;
+            SetFavoriteButton(false, false);
 
             if (mode == "all")
             {
@@ -199,7 +268,7 @@ namespace ITDictionary
 
             AddText("How to use:\n", 18, FontStyle.Bold, Color.Navy);
             AddText("1.  Type a word in the Search box.\n", 15, FontStyle.Regular, Color.Black);
-            AddText("2.  Choose a Category to filter the list.\n", 15, FontStyle.Regular, Color.Black);
+            AddText("2.  Choose a Category and how to Sort the list.\n", 15, FontStyle.Regular, Color.Black);
             AddText("3.  Click any term on the left to see its meaning and example.\n", 15, FontStyle.Regular, Color.Black);
             AddText("4.  Click \"Add to Favorites\" to save a term.\n\n", 15, FontStyle.Regular, Color.Black);
 
@@ -259,11 +328,7 @@ namespace ITDictionary
         private void UpdateFavoriteButton(Term t)
         {
             bool isFavorite = t.Id != null && (CurrentUser()?.Favorites.Contains(t.Id) ?? false);
-
-            btnFavorite.Text = isFavorite ? "★  Remove from Favorites" : "☆  Add to Favorites";
-            btnFavorite.BackColor = isFavorite ? Color.Goldenrod : Color.RoyalBlue;
-            btnFavorite.Visible = true;
-            btnFavorite.BringToFront();
+            SetFavoriteButton(true, isFavorite);
         }
 
         private void ToggleFavorite()

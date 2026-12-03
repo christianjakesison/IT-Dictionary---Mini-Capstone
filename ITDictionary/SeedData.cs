@@ -5,9 +5,10 @@ namespace ITDictionary
     public static class SeedData
     {
         public static readonly string[] Categories =
-        {
+ {
             "Basic Computing", "Hardware", "Software", "Internet & Web",
-            "Networking", "Programming", "Database", "Security"
+            "Networking", "Programming", "Database", "Security",
+            "Operating Systems", "Cloud Computing", "Artificial Intelligence", "Multimedia & Graphics"
         };
 
         private static Term T(string word, string category, string definition, string example) =>
@@ -476,9 +477,17 @@ namespace ITDictionary
                 .ToList()
                 .ToHashSet(StringComparer.OrdinalIgnoreCase);
 
-            var missing = Terms.Where(t => !existing.Contains(t.Word)).ToList();
+            var deleted = Database.DeletedTerms
+                .Find(FilterDefinition<Term>.Empty)
+                .Project(t => t.Word)
+                .ToList();
+            existing.UnionWith(deleted);
+
+            var missing = Terms.Concat(MoreTerms.List).Where(t => !existing.Contains(t.Word)).ToList();
             if (missing.Count > 0)
                 Database.Terms.InsertMany(missing);
         }
+
     }
 }
+

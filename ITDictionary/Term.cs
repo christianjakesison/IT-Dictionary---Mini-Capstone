@@ -14,5 +14,8 @@ namespace ITDictionary
         public string Definition { get; set; } = "";
         public string Example { get; set; } = "";
         public int Views { get; set; } = 0;
+
+        [BsonIgnoreIfNull]
+        public DateTime? DeletedAt { get; set; }
     }
 }
