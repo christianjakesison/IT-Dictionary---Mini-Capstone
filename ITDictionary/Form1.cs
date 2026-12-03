@@ -66,6 +66,7 @@ namespace ITDictionary
             btnAdmin.Left = adminRight - btnAdmin.Width;
             btnAdmin.Click += (s, e) => Close();
 
+            Load += (s, e) => LayoutToolbar();
             Load += (s, e) =>
             {
                 lstTerms.ClearSelected();
@@ -133,6 +134,37 @@ namespace ITDictionary
             SetFavoriteButton(false, false);
         }
 
+        private void LayoutToolbar()
+        {
+            var lblCategory = Controls.OfType<Label>()
+                .FirstOrDefault(l => l.Text.StartsWith("Category", StringComparison.OrdinalIgnoreCase));
+            var lblSort = Controls.OfType<Label>().FirstOrDefault(l => l.Text == "Sort:");
+
+            int gap = txtSearch.Height / 2;
+            int y = txtSearch.Top;
+            int x = txtSearch.Right + gap * 2;
+
+            if (lblCategory != null)
+            {
+                lblCategory.Left = x;
+                x += lblCategory.PreferredWidth + gap / 2;
+            }
+            cmbCategory.Location = new Point(x, y);
+            x = cmbCategory.Right + gap * 2;
+
+            if (lblSort != null && mode != "recent")
+            {
+                lblSort.Location = new Point(x, lblCategory?.Top ?? y);
+                x += lblSort.PreferredWidth + gap / 2;
+                cmbSort.Location = new Point(x, y);
+                x = cmbSort.Right + gap * 2;
+            }
+
+            btnFavorite.AutoSize = false;
+            int textWidth = TextRenderer.MeasureText("★  Remove from Favorites", btnFavorite.Font).Width;
+            btnFavorite.Size = new Size(textWidth + gap * 3, cmbCategory.Height + 6);
+            btnFavorite.Location = new Point(x, y - 3);
+        }
         private void SetFavoriteButton(bool enabled, bool isFavorite)
         {
             btnFavorite.Visible = true;
