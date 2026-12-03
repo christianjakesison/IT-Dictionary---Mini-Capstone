@@ -8,6 +8,8 @@ namespace ITDictionary
     {
         private string? selectedId = null;
 
+        public bool LoggedOut { get; private set; }
+
         public AdminForm(string username)
         {
             InitializeComponent();
@@ -195,7 +197,12 @@ namespace ITDictionary
             var answer = MessageBox.Show("Are you sure you want to log out?", "Logout",
                 MessageBoxButtons.YesNo, MessageBoxIcon.Question);
             if (answer == DialogResult.Yes)
+            {
+                LoggedOut = true;
                 Close();
+            }
         }
     }
 }
+
+

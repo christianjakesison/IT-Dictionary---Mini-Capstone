@@ -16,16 +16,30 @@ namespace ITDictionary
                     return;
             }
 
+            Database.EnsureDefaultAdmin();
+
             while (true)
             {
-                using var login = new LoginForm(false);
+                using var login = new LoginForm();
                 if (login.ShowDialog() != DialogResult.OK)
                     return;
 
-                using var home = new HomeForm(login.LoggedInUsername);
-                Application.Run(home);
+                bool loggedOut;
 
-                if (!home.LoggedOut)
+                if (login.IsAdmin)
+                {
+                    using var admin = new AdminForm(login.LoggedInUsername);
+                    Application.Run(admin);
+                    loggedOut = admin.LoggedOut;
+                }
+                else
+                {
+                    using var home = new HomeForm(login.LoggedInUsername);
+                    Application.Run(home);
+                    loggedOut = home.LoggedOut;
+                }
+
+                if (!loggedOut)
                     return;
             }
         }

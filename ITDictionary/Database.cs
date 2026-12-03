@@ -26,5 +26,18 @@ namespace ITDictionary
                 return false;
             }
         }
+
+        public static void EnsureDefaultAdmin()
+        {
+            if (Admins.CountDocuments(FilterDefinition<Admin>.Empty) > 0) return;
+
+            string salt = PasswordHelper.CreateSalt();
+            Admins.InsertOne(new Admin
+            {
+                Username = "admin",
+                Salt = salt,
+                PasswordHash = PasswordHelper.Hash("Admin@2026", salt)
+            });
+        }
     }
 }

@@ -195,8 +195,7 @@ namespace ITDictionary
                 "Test what you learned with multiple-choice questions.", null, OpenQuiz), 0, 1);
             grid.Controls.Add(CreateCard("05", "", Color.FromArgb(30, 150, 220), "My Profile",
                 "View your account, stats, and change your password.", null, OpenProfile), 1, 1);
-            grid.Controls.Add(CreateCard("06", "", Color.FromArgb(220, 60, 80), "Admin Panel",
-                "Add, edit, and delete IT terms in the dictionary.", "ADMIN ONLY", OpenAdmin), 2, 1);
+            
 
             return grid;
         }
@@ -328,16 +327,7 @@ namespace ITDictionary
             profile.ShowDialog(this);
         }
 
-        private void OpenAdmin()
-        {
-            using var login = new LoginForm(true);
-            if (login.ShowDialog(this) == DialogResult.OK)
-            {
-                using var admin = new AdminForm(login.LoggedInUsername);
-                admin.ShowDialog(this);
-                LoadWordOfTheDay();
-            }
-        }
+
 
         private void ComingSoon()
         {

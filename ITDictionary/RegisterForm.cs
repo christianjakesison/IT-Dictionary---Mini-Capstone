@@ -4,27 +4,25 @@ namespace ITDictionary
 {
     public partial class RegisterForm : Form
     {
-        private readonly bool forAdmin;
-
         public string CreatedUsername { get; private set; } = "";
 
-        private IMongoCollection<Admin> Accounts => forAdmin ? Database.Admins : Database.Users;
-
-        public RegisterForm(bool forAdmin)
+        public RegisterForm()
         {
             InitializeComponent();
-            this.forAdmin = forAdmin;
+            FullScreenHelper.MakeFullScreen(this);
 
-            if (forAdmin)
+            Text = "Create Account - IT Dictionary";
+            lblSubtitle.Text = "Register to start using IT Dictionary";
+
+            txtNewUsername.MaxLength = PasswordHelper.MaxUsername;
+            txtNewPassword.MaxLength = PasswordHelper.MaxPassword;
+            txtConfirmPassword.MaxLength = PasswordHelper.MaxPassword;
+
+            txtNewUsername.KeyPress += (s, e) =>
             {
-                Text = "Create Admin Account";
-                lblSubtitle.Text = "Register a new admin account";
-            }
-            else
-            {
-                Text = "Create User Account";
-                lblSubtitle.Text = "Register to start using IT Dictionary";
-            }
+                if (!char.IsControl(e.KeyChar) && !PasswordHelper.IsUsernameChar(e.KeyChar))
+                    e.Handled = true;
+            };
 
             txtNewPassword.TextChanged += (s, e) => UpdatePasswordChecks();
             txtConfirmPassword.TextChanged += (s, e) => UpdatePasswordChecks();
@@ -57,7 +55,7 @@ namespace ITDictionary
             lblRequirements.Visible = typing;
 
             lblRequirements.Text =
-                Check(PasswordHelper.HasMinLength(p)) + "At least 8 characters" + nl +
+                Check(PasswordHelper.HasMinLength(p)) + "8 to 20 characters" + nl +
                 Check(PasswordHelper.HasUpper(p)) + "Uppercase letter (A-Z)" + nl +
                 Check(PasswordHelper.HasLower(p)) + "Lowercase letter (a-z)" + nl +
                 Check(PasswordHelper.HasNumber(p)) + "Number (0-9)" + nl +
@@ -124,7 +122,7 @@ namespace ITDictionary
                 "IT Dictionary - Terms and Conditions\n\n" +
                 "1. This account is for using the IT Dictionary only.\n" +
                 "2. Do not share your username and password with others.\n" +
-                "3. Admin accounts must add, edit, or delete terms responsibly.\n" +
+                "3. Use the system responsibly.\n" +
                 "4. Your password is stored securely in hashed form.\n" +
                 "5. The developers may remove accounts that misuse the system.",
                 "Terms and Conditions", MessageBoxButtons.OK, MessageBoxIcon.Information);
@@ -135,22 +133,28 @@ namespace ITDictionary
             string username = txtNewUsername.Text.Trim();
             string password = txtNewPassword.Text;
 
-            if (username.Length < 4)
+            if (!PasswordHelper.IsValidUsername(username))
             {
-                MessageBox.Show("Username must be at least 4 characters.", Text,
-                    MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                MessageBox.Show(
+                    $"Username must be {PasswordHelper.MinUsername} to {PasswordHelper.MaxUsername} characters long " +
+                    "and can only contain letters, numbers, and underscore (_).",
+                    "Create Account", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                txtNewUsername.Focus();
                 return;
             }
 
-            if (Accounts.Find(a => a.Username == username).Any())
+            bool taken = Database.Users.Find(u => u.Username == username).Any()
+                      || Database.Admins.Find(a => a.Username == username).Any();
+            if (taken)
             {
-                MessageBox.Show("This username is already taken. Please choose another one.", Text,
+                MessageBox.Show("This username is already taken. Please choose another one.", "Create Account",
                     MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                txtNewUsername.Focus();
                 return;
             }
 
             string salt = PasswordHelper.CreateSalt();
-            Accounts.InsertOne(new Admin
+            Database.Users.InsertOne(new Admin
             {
                 Username = username,
                 Salt = salt,
@@ -158,7 +162,7 @@ namespace ITDictionary
             });
 
             CreatedUsername = username;
-            MessageBox.Show("Account created successfully! You can now log in.", Text,
+            MessageBox.Show("Account created successfully! Welcome to IT Dictionary.", "Create Account",
                 MessageBoxButtons.OK, MessageBoxIcon.Information);
 
             DialogResult = DialogResult.OK;

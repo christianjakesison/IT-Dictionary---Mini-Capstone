@@ -10,7 +10,11 @@ namespace ITDictionary
         {
             InitializeComponent();
             this.username = username;
-            StartPosition = FormStartPosition.CenterParent;
+            FullScreenHelper.MakeFullScreen(this);
+
+            txtCurrentPassword.MaxLength = PasswordHelper.MaxPassword;
+            txtNewPassword.MaxLength = PasswordHelper.MaxPassword;
+            txtConfirmPassword.MaxLength = PasswordHelper.MaxPassword;
 
             txtNewPassword.TextChanged += (s, e) => UpdateChecks();
             txtConfirmPassword.TextChanged += (s, e) => UpdateChecks();
@@ -42,7 +46,7 @@ namespace ITDictionary
             lblRequirements.Visible = p != "";
             lblRequirements.Text =
                 "Strength: " + strength + nl +
-                Check(PasswordHelper.HasMinLength(p)) + "At least 8 characters" + nl +
+                Check(PasswordHelper.HasMinLength(p)) + "8 to 20 characters" + nl +
                 Check(PasswordHelper.HasUpper(p)) + "Uppercase letter (A-Z)" + nl +
                 Check(PasswordHelper.HasLower(p)) + "Lowercase letter (a-z)" + nl +
                 Check(PasswordHelper.HasNumber(p)) + "Number (0-9)" + nl +

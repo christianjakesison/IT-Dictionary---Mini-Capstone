@@ -5,6 +5,11 @@ namespace ITDictionary
 {
     public static class PasswordHelper
     {
+        public const int MinUsername = 4;
+        public const int MaxUsername = 20;
+        public const int MinPassword = 8;
+        public const int MaxPassword = 20;
+
         public static string CreateSalt()
         {
             return Convert.ToBase64String(RandomNumberGenerator.GetBytes(16));
@@ -22,7 +27,19 @@ namespace ITDictionary
             return Hash(password, salt) == storedHash;
         }
 
-        public static bool HasMinLength(string p) => p.Length >= 8;
+        public static bool IsUsernameChar(char c)
+        {
+            return (c >= 'a' && c <= 'z') || (c >= 'A' && c <= 'Z') || (c >= '0' && c <= '9') || c == '_';
+        }
+
+        public static bool IsValidUsername(string username)
+        {
+            return username.Length >= MinUsername
+                && username.Length <= MaxUsername
+                && username.All(IsUsernameChar);
+        }
+
+        public static bool HasMinLength(string p) => p.Length >= MinPassword && p.Length <= MaxPassword;
         public static bool HasUpper(string p) => Regex.IsMatch(p, "[A-Z]");
         public static bool HasLower(string p) => Regex.IsMatch(p, "[a-z]");
         public static bool HasNumber(string p) => Regex.IsMatch(p, "[0-9]");
